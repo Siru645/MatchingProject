@@ -3,7 +3,7 @@ from otree.api import *
 import random
 
 doc = """
-This file includes the welcome page, instructions and examples for Part 1, and a comprehension check 
+This file   includes the welcome page, instructions and examples for Part 1, and a comprehension check 
 """
 
 class C(BaseConstants):
