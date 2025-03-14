@@ -1,0 +1,485 @@
+
+.narrow-body{
+    width:75%;
+    margin: 0 auto;
+    display: block; /* Ensure block behavior */
+}
+
+.next-button {
+    display: flex;
+    justify-content: flex-end;  /* This will align the button to the right */
+    width: 100%;               /* Make sure it spans full width of parent */
+    margin-top: 20px;         /* Add some spacing from content above */
+}
+
+.radio-select-option {
+margin-left: 30px; /* Adjust the value as needed for the indent */
+}
+
+.class {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.instructions-subheading{
+    color: #0d6dfb;
+    font-weight:bold;
+}
+
+.form-group{
+    margin-top:10px;
+    margin-bottom:10px;
+}
+
+.error-message {
+    color: #832029;
+    text-align:center;
+    margin-top: 5px;
+    padding: 5px;
+    border: 1px solid #f3c0c5;
+    background-color: #f6d5d8;
+    border-radius: 5px;
+    width:500px;
+}
+
+
+.lottery-table {
+    width: 50%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+.lottery-table th {
+    border: 1px solid #000;  /* Add borders to all cells */
+    background-color: lightgray;
+    padding: 2px;
+    text-align: center;
+}
+
+.lottery-table td {
+    border: 1px solid #000;  /* Add borders to all cells */
+    padding: 2px;
+    text-align: center;
+}
+
+.answer-table {
+    width: 60%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.answer-table th {
+    border: 1px solid #000;  /* Add borders to all cells */
+    background-color: lightgray;
+    padding: 2px;
+    text-align: center;
+}
+
+.answer-table td {
+    border: 1px solid #000;  /* Add borders to all cells */
+    padding: 2px;
+    text-align: center;
+}
+
+.priority-table {
+    width: 60%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.priority-table th {
+    border: 1px solid #000;  /* Add borders to all cells */
+    background-color: lightgray;
+    padding: 2px;
+    text-align: center;
+}
+
+.priority-table td {
+    border: 1px solid #000;  /* Add borders to all cells */
+    padding: 2px;
+    text-align: center;
+}
+
+.instructions {
+    background: #e6e6e6;
+    border: 1px solid black;
+    border-radius:8px;
+    padding: 0 10px;
+    margin-bottom:10px;
+}
+
+ul{
+    margin-left:15px;
+    padding-left:25px;
+    padding-bottom:0;
+    margin-bottom:5px;
+    }
+
+.remember-list {
+    list-style-type: none; /* Removes bullet points */
+    padding-top: 2px;
+    padding-bottom: 2px;
+    margin: 0;
+}
+
+/* School drag and put styles*/
+.school-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 20px 0;
+}
+.school-item {
+    padding: 10px 15px;
+    margin: 5px 0;
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: move;
+    display: flex;
+    align-items: center;
+}
+
+.school-item:hover {
+    background-color: #e7e7e7;
+}
+
+.rank-number {
+    display: inline-block;
+    width: 25px;
+    height: 25px;
+    background-color: #0d6dfb;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 25px;
+    margin-right: 15px;
+    font-weight: bold;
+}
+
+.drag-handle {
+    margin-left: auto;
+    color: #999;
+}
+
+.preference-container {
+    max-width: 500px;
+    margin: 20px 0;
+}
+
+/* Collapsible styles */
+.collapsible {
+    background-color: #f1f1f1;
+    color: #444;
+    cursor: pointer;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    text-align: left;
+    outline: none;
+    font-size: 16px;
+    border-radius: 4px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+}
+
+.collapsible:hover {
+    background-color: #e0e0e0;
+}
+
+.collapsible:after {
+    content: '+';
+    font-size: 16px;
+    font-weight: bold;
+    float: right;
+    margin-left: 5px;
+}
+
+.collapsible.active:after {
+    content: '-';
+}
+
+.content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.2s ease-out;
+    background-color: white;
+    padding: 0 18px;
+}
+
+.content-open {
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 1000px; /* Set a large enough value to fully display the content */
+}
+
+/* Matching result table*/
+.result-container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+.result-header {
+    font-size: 24px;
+    color: #0d6dfb;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.result-message {
+    font-size: 18px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.student-role {
+    font-weight: bold;
+    color: #0d6dfb;
+}
+
+.assigned-school {
+    font-weight: bold;
+    color: #28a745;
+}
+
+.matching-summary {
+    margin-top: 30px;
+    border-top: 1px solid #ddd;
+    padding-top: 20px;
+}
+
+.matching-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.matching-table th, .matching-table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.matching-table th {
+    background-color: #f2f2f2;
+}
+
+.you-row {
+    background-color: #e6f7ff;
+    font-weight: bold;
+}
+
+/* Dynamic order lists */
+.decision-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.decision-questions {
+    width: 50%;
+    flex: 0 0 50%;
+    padding-right: 15px;
+    box-sizing: border-box;
+}
+
+.preference-lists-container {
+    margin-top: 10px;
+    width: 50%;
+    flex: 0 0 50%;
+    padding-left: 15px;
+    border-left: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.preference-list {
+    margin-bottom: 10px;
+    padding: 4px 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    display: block;
+    cursor: pointer;
+    width: auto;
+    border: 1px solid #ddd;
+}
+
+.preference-list:hover {
+    background-color: #e9ecef;
+}
+
+.cyclical-note {
+    font-style: italic;
+    color: #666;
+    margin-top: 5px;
+}
+
+.preference-lists-heading {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #000;
+}
+
+.rotate-list-message {
+    color: #666;
+    font-style: italic;
+}
+
+/*All above has been used      */
+
+.example-table {
+    border-collapse: seperate;
+    border-spacing: 0;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    padding-bottom: 20px;
+    margin: auto;
+}
+
+.row-light {
+    background-color: lightgray;
+}
+
+.row-white {
+    background-color: #ffffff;
+}
+.tg {
+    border-collapse: collapse;
+    border-spacing: 0;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    margin:auto;
+    }
+
+.tg td {
+    text-align: center;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    padding:8px;
+    }
+
+.tg th {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12pt;
+    overflow: hidden;
+    padding: 0 4px;
+    word-break: normal;
+    text-align: center;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    }
+
+.tg th {
+    background-color: lightgray;
+    font-weight: bold;
+    padding: 0 15px;
+    }
+
+.tg .tg-yj5y {
+    background-color: lightgray;
+    }
+
+.tg .tg-3xi5 {
+    background-color: #ffffff;
+    }
+
+.example-table td {
+    text-align: center;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    padding: 1px 5px;
+    }
+
+.example-table th {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12pt;
+    overflow: hidden;
+    word-break: normal;
+    text-align: center;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    background-color: lightgray;
+    font-weight: bold;
+    padding: 1px 5px;
+    }
+
+
+
+.decision-1-subsection{
+text-align:center;
+font-size:14pt;
+margin-bottom:-4px;
+margin-top:30px;
+font-weight:bold;
+}
+
+
+.math {
+font-family: serif;
+font-size:13pt;
+font-style:italic;
+}
+
+.otree-body.container {
+max-width: 1200px;
+margin: 0 auto;
+}
+
+.decision-header {
+font-size: 16pt;
+font-weight: bold;
+text-decoration:underline;
+padding-top:8px;
+padding-bottom:8px;
+}
+
+
+
+.otree-title.page-header{
+color: #0d6dfb;
+padding: 20px 10px 10px;
+text-align:center;
+}
+
+.decision-2-header{
+font-size:18pt !important;
+line-height: 1.3;
+padding:8px !important;
+}
+
+.random-number{
+font-size:18pt !important;
+font-weight:bold;
+background-color: lightgray;
+}
+
+
+
+
+
+.results-header{
+font-weight:bold;
+font-size:16pt;
+color: #0d6dfb;
+}
+
+.notice-text{
+font-size:14pt;
+font-weight:500;
+}

@@ -1,0 +1,389 @@
+{% load static %}
+
+{{ block scripts }}
+<script src="{% static 'otree/js/live.js' %}"></script>
+{{ endblock }}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        {{ page_title }}
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="student-role">
+        You are Student {{ student_role }} in group {{ player.group.id_in_subsession }}.
+    </div>
+
+    <button type="button" class="collapsible">Schools' priority table (click to expand)</button>
+    <div class="content">
+        <table class="lottery-table">
+            <thead>
+                <tr>
+                    <th style="width: {{ priority_table.column_widths.0 }}">{{ priority_table.headers.0 }}</th>
+                    <th style="width: {{ priority_table.column_widths.1 }}">{{ priority_table.headers.1 }}</th>
+                    <th style="width: {{ priority_table.column_widths.2 }}">{{ priority_table.headers.2 }}</th>
+                    <th style="width: {{ priority_table.column_widths.3 }}">{{ priority_table.headers.3 }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in priority_table.rows %}
+                    <tr>
+                        <td>{{ row.school }}</td>
+                        {% for cell in row.cells %}
+                            <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <button type="button" class="collapsible">Other group members' answers in Part 1 Round {{ preference_round }} (click to expand)</button>
+    <div class="content">
+        <table class="answer-table">
+            <thead>
+                <tr>
+                    <th>School pairs</th>
+                    <th>Student {{ answer_data.role1 }}</th>
+                    <th>Student {{ answer_data.role2 }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A vs B</td>
+                    <td>{{ answer_data.ab1 }}</td>
+                    <td>{{ answer_data.ab2 }}</td>
+                </tr>
+                <tr>
+                    <td>A vs C</td>
+                    <td>{{ answer_data.ac1 }}</td>
+                    <td>{{ answer_data.ac2 }}</td>
+                </tr>
+                <tr>
+                    <td>B vs C</td>
+                    <td>{{ answer_data.bc1 }}</td>
+                    <td>{{ answer_data.bc2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="instructions-subheading">Your payoff table</div>
+
+    <table class="lottery-table">
+        <thead>
+            <tr>
+                <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
+                <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                {% if column_widths|length > 3 %}
+                    <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>{{ row.school }}</td>
+                    {% for cell in row.cells %}
+                        <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="instructions">
+        <b>Remember:</b>
+        <ul class="remember-list">
+            <li>School A: {{ table_instructions.A }}</li>
+            <li>School B: {{ table_instructions.B }}</li>
+            <li>School C: {{ table_instructions.C }}</li>
+        </ul>
+    </div>
+
+    <div class="instructions-subheading">Your Decision: Compare School Pairs</div>
+    <div class="decision-container">
+        <div class="decision-questions">
+            <div class="form-group">
+                <div class="instructions-subheading" style="color: #000">Compare Schools A and B:</div>
+                {{ form.ab }}
+            </div>
+            <div class="form-group">
+                <div class="instructions-subheading" style="color: #000">Compare Schools A and C:</div>
+                {{ form.ac }}
+            </div>
+            <div class="form-group">
+                <div class="instructions-subheading" style="color: #000">Compare Schools B and C:</div>
+                {{ form.bc }}
+            </div>
+            <div style="display: none;">
+                {{ formfield 'preference_lists' }}
+            </div>
+            {{ formfield_errors 'preference_lists' }}
+
+        </div>
+
+        <div class="preference-lists-container">
+            <div class="preference-lists-heading"> Preference Order list(s):</div>
+            <div id="preference-lists">
+                <div class="rotate-list-message">Make your comparisons to see possible order lists</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+</div>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Collapsible functionality
+        var coll = document.getElementsByClassName("collapsible");
+        for (var i = 0; i < coll.length; i++) {
+            // Set initial state to collapsed
+            var content = coll[i].nextElementSibling;
+            content.style.maxHeight = null; // Ensure it starts collapsed
+            content.classList.remove("content-open");
+
+            coll[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    content.classList.remove("content-open");
+                } else {
+                    content.style.maxHeight = "1000px"; // Set a large enough value to fully display the content
+                    content.classList.add("content-open");
+                }
+            });
+        }
+        // Set up event listeners for all radio buttons to update preference lists
+        const abRadios = document.querySelectorAll('input[name="ab"]');
+        const acRadios = document.querySelectorAll('input[name="ac"]');
+        const bcRadios = document.querySelectorAll('input[name="bc"]');
+
+        const allRadios = [...abRadios, ...acRadios, ...bcRadios];
+        allRadios.forEach(radio => {
+            radio.addEventListener('change', updatePreferenceLists);
+        });
+        // Hook into the next button to ensure preference field is updated
+        document.querySelector(".otree-btn-next").addEventListener("click", function() {
+            // Update the preference lists field one last time before submission
+            updatePreferenceListsField();
+
+            // Check if we have a valid value before submission
+            const preferenceLists = document.getElementById('id_preference_lists').value;
+
+            // If no preference lists are set, prevent submission
+            if (!preferenceLists) {
+                alert('Please make your comparisons to generate preference orders.');
+                return false;
+            }
+        });
+
+        // Run once in case there are pre-selected values
+        updatePreferenceLists();
+
+    });
+
+    // Global variable to track the current index for cyclical cases
+    let cyclicalIndex = 0;
+    // Global variable to store the current preference lists
+    let currentPrefLists = [];
+
+    // Function to get the selected value from a group of radio buttons
+    function getSelectedValue(name) {
+        const selectedRadio = document.querySelector(`input[name="${name}"]:checked`);
+        return selectedRadio ? selectedRadio.value : null;
+    }
+
+    // Function to check if the current selections form a cyclical case (Case 4 or 11)
+    function isCyclicalCase(ab, ac, bc) {
+        // Make sure all values are defined before comparing
+        if (!ab || !ac || !bc) return false;
+
+        return (
+            (ab === 'A is better than B' && ac === 'C is better than A' && bc === 'B is better than C') || // Case 4
+            (ab === 'B is better than A' && ac === 'A is better than C' && bc === 'C is better than B')    // Case 11
+        );
+    }
+
+    // Function to construct preference lists based on the three comparisons
+    function constructPrefLists(ab, ac, bc) {
+        // Create a case identifier based on the three comparisons
+        const casePattern = [ab, ac, bc];
+        const caseKey = casePattern.join(',');
+
+        // Define all possible combinations and their preference lists
+        const caseMap = {
+            // Case 1
+            'A is better than B,A is better than C,B is better than C': [['A', 'B', 'C']],
+            // Case 2
+            'A is better than B,A is better than C,C is better than B': [['A', 'C', 'B']],
+            // Case 3
+            'A is better than B,A is better than C,Cannot compare B and C': [['A', 'B', 'C'], ['A', 'C', 'B']],
+            // Case 4 (Cyclical)
+            'A is better than B,C is better than A,B is better than C': [['A', 'B', 'C'], ['B', 'C', 'A'], ['C', 'A', 'B']],
+            // Case 5
+            'A is better than B,C is better than A,C is better than B': [['C', 'A', 'B']],
+            // Case 6
+            'A is better than B,C is better than A,Cannot compare B and C': [['C', 'A', 'B']],
+            // Case 7
+            'A is better than B,Cannot compare A and C,B is better than C': [['A', 'B', 'C']],
+            // Case 8
+            'A is better than B,Cannot compare A and C,C is better than B': [['A', 'C', 'B'], ['C', 'A', 'B']],
+            // Case 9
+            'A is better than B,Cannot compare A and C,Cannot compare B and C': [['A', 'B', 'C'], ['A', 'C', 'B'], ['C', 'A', 'B']],
+            // Case 10
+            'B is better than A,A is better than C,B is better than C': [['B', 'A', 'C']],
+            // Case 11 (Cyclical)
+            'B is better than A,A is better than C,C is better than B': [['A', 'C', 'B'], ['B', 'A', 'C'], ['C', 'B', 'A']],
+            // Case 12
+            'B is better than A,A is better than C,Cannot compare B and C': [['B', 'A', 'C']],
+            // Case 13
+            'B is better than A,C is better than A,B is better than C': [['B', 'C', 'A']],
+            // Case 14
+            'B is better than A,C is better than A,C is better than B': [['C', 'B', 'A']],
+            // Case 15
+            'B is better than A,C is better than A,Cannot compare B and C': [['B', 'C', 'A'], ['C', 'B', 'A']],
+            // Case 16
+            'B is better than A,Cannot compare A and C,B is better than C': [['B', 'A', 'C'], ['B', 'C', 'A']],
+            // Case 17
+            'B is better than A,Cannot compare A and C,C is better than B': [['C', 'B', 'A']],
+            // Case 18
+            'B is better than A,Cannot compare A and C,Cannot compare B and C': [['B', 'A', 'C'], ['B', 'C', 'A'], ['C', 'B', 'A']],
+            // Case 19
+            'Cannot compare A and B,A is better than C,B is better than C': [['A', 'B', 'C'], ['B', 'A', 'C']],
+            // Case 20
+            'Cannot compare A and B,A is better than C,C is better than B': [['A', 'C', 'B']],
+            // Case 21
+            'Cannot compare A and B,A is better than C,Cannot compare B and C': [['A', 'B', 'C'], ['A', 'C', 'B'], ['B', 'A', 'C']],
+            // Case 22
+            'Cannot compare A and B,C is better than A,B is better than C': [['B', 'C', 'A']],
+            // Case 23
+            'Cannot compare A and B,C is better than A,C is better than B': [['C', 'A', 'B'], ['C', 'B', 'A']],
+            // Case 24
+            'Cannot compare A and B,C is better than A,Cannot compare B and C': [['C', 'A', 'B'], ['C', 'B', 'A'], ['B', 'C', 'A']],
+            // Case 25
+            'Cannot compare A and B,Cannot compare A and C,B is better than C': [['A', 'B', 'C'], ['B', 'A', 'C'], ['B', 'C', 'A']],
+            // Case 26
+            'Cannot compare A and B,Cannot compare A and C,C is better than B': [['A', 'C', 'B'], ['C', 'A', 'B'], ['C', 'B', 'A']],
+            // Case 27
+            'Cannot compare A and B,Cannot compare A and C,Cannot compare B and C': [['A', 'B', 'C'], ['A', 'C', 'B'], ['B', 'A', 'C'], ['B', 'C', 'A'], ['C', 'A', 'B'], ['C', 'B', 'A']]
+        };
+
+        // Default for incomplete selections
+        if (!ab || !ac || !bc) {
+
+            return [['?', '?', '?']];
+        }
+
+        // Get the matching preference lists or return a default
+        return caseMap[caseKey] || [['A', 'B', 'C']]; // Default to ABC if no match (shouldn't happen)
+    }
+
+
+    // Function to display preference lists
+    function displayPreferenceLists(prefLists, isCyclical) {
+        const container = document.getElementById('preference-lists');
+        container.innerHTML = '';
+        // Store the current preference lists globally
+        currentPrefLists = prefLists;
+
+        if (isCyclical) {
+            // For cyclical cases (Case 4 and 11), show only one list at a time with click to rotate
+            // Initialize with the first option if we haven't shown any yet
+            if (cyclicalIndex >= prefLists.length) {
+                cyclicalIndex = 0;
+            }
+
+            const listElement = document.createElement('div');
+            listElement.className = 'preference-list';
+            listElement.textContent = prefLists[cyclicalIndex].join(' - ');
+            listElement.dataset.index = cyclicalIndex;
+
+            // Add click event to rotate through options
+            listElement.addEventListener('click', function() {
+                cyclicalIndex = (cyclicalIndex + 1) % prefLists.length;
+                this.textContent = prefLists[cyclicalIndex].join(' - ');
+                this.dataset.index = cyclicalIndex;
+                // Update the preference lists field
+                updatePreferenceListsField();
+            });
+
+            container.appendChild(listElement);
+
+            // Add note for cyclical cases
+            const noteElement = document.createElement('div');
+            noteElement.className = 'cyclical-note';
+            noteElement.textContent = 'Click on the ordering to see alternative options';
+            container.appendChild(noteElement);
+        } else {
+            // For non-cyclical cases, show all lists
+            prefLists.forEach(list => {
+                const listElement = document.createElement('div');
+                listElement.className = 'preference-list';
+                listElement.textContent = list.join(' - ');
+                container.appendChild(listElement);
+            });
+        }
+        // Update the preference lists field
+        updatePreferenceListsField();
+    }
+    // Function to update the preference lists field
+    function updatePreferenceListsField() {
+        const isCyclical = isCyclicalCase(
+            getSelectedValue('ab'),
+            getSelectedValue('ac'),
+            getSelectedValue('bc')
+        );
+
+        if (isCyclical) {
+            // For cyclical cases, store only the currently displayed preference
+            const selectedList = currentPrefLists[cyclicalIndex];
+            document.getElementById('id_preference_lists').value = selectedList.join(',');
+        } else {
+            // For non-cyclical cases, store all the lists shown
+            if (currentPrefLists.length === 1) {
+                // If there's only one list, store it directly
+                document.getElementById('id_preference_lists').value = currentPrefLists[0].join(',');
+            } else {
+                // If there are multiple lists, join them with semicolons
+                const listsStr = currentPrefLists.map(list => list.join(',')).join(';');
+                document.getElementById('id_preference_lists').value = listsStr;
+            }
+        }
+    }
+    // Function to update preference lists
+    function updatePreferenceLists() {
+        // Get the selected values
+        const abSelected = getSelectedValue('ab');
+        const acSelected = getSelectedValue('ac');
+        const bcSelected = getSelectedValue('bc');
+
+        // Always try to show something
+        const prefLists = constructPrefLists(abSelected, acSelected, bcSelected);
+        const isCyclical = isCyclicalCase(abSelected, acSelected, bcSelected);
+
+        // Reset cyclical index when the lists change
+        if (isCyclical) {
+            cyclicalIndex = 0;
+        }
+
+        // Display the preference lists
+        displayPreferenceLists(prefLists, isCyclical);
+    }
+
+
+</script>
+
+{{ endblock }}

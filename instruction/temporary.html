@@ -1,0 +1,127 @@
+<!--    <p>-->
+<!--    Here is an example of your school payoff table. -->
+<!--    </p>-->
+
+<!--    <table class="example-table">-->
+<!--        <tr>-->
+<!--            <td class="row-light">School A</td>-->
+<!--            <td class="row-white">0.5 chance to get $15</td>-->
+<!--        </tr>-->
+<!--        <tr>-->
+<!--            <td class="row-light">School B</td>-->
+<!--            <td class="row-white">$10</td>-->
+<!--        </tr>-->
+<!--        <tr>-->
+<!--            <td class="row-light">School C</td>-->
+<!--            <td class="row-white">Click a spinner to get $15</td>-->
+<!--        </tr>-->
+<!--    </table>-->
+<!--    <br>-->
+<!--    <p>-->
+<!--        The school payoff table says that:  -->
+<!--        <br> If your payoff is based on **School A**, there is a 0.5 chance to get $15.  -->
+<!--        <br> If your payoff is based on **School B**, your earnings are $10.  -->
+<!--        <br> If your payoff is based on **School C**, you will click a spinner with $0s and $15s at the end of the experiment  -->
+<!--        to determine your earnings.  -->
+<!--    </p>-->
+<!--    <p>-->
+<!--        Questions Q1 to Q3 will be asked.  -->
+<!--        <b>Insert the pictures of three questions </b>-->
+<!--    </p>-->
+
+
+doc = ''' This file contains six preference tables and one priority table '''
+
+TABLES = {
+    'Table1': {
+        'rows': [
+            ['School A', '$15 or $0', ''],
+            ['School B', '$15', '$0'],
+            ['School C', '$10', ''],
+        ],
+        'headers': ['Ball number', '1-4', '5-10'],
+    },
+    'Table2': {
+        'rows': [
+            ['School A', '$15', '$0'],
+            ['School B', '$15 or $0', ''],
+            ['School C', '$10', ''],
+        ],
+        'headers': ['Ball number', '1-4', '5-10'],
+    },
+    'Table3': {
+        'rows': [
+            ['School A', '$10', '', ''],
+            ['School B', '$15', '$0', ''],
+            ['School C', '$10', '', '$0'],
+        ],
+        'headers': ['Ball number', '1-4', '5-7', '8-10'],
+    },
+    'Table4': {
+        'rows': [
+            ['School A', '$10', '', ''],
+            ['School B', '$10', '', '$0'],
+            ['School C', '$15', '$0', ''],
+        ],
+        'headers': ['Ball number', '1-4', '5-7', '8-10'],
+    },
+    'Table5': {
+        'rows': [
+            ['School A', '$15', '$0', ''],
+            ['School B', '$15 or $0', '', ''],
+            ['School C', '$10', '', '$0'],
+        ],
+        'headers': ['Ball number', '1-4', '5-7', '8-10'],
+    },
+    'Table6': {
+        'rows': [
+            ['School A', '$15 or $0', ''],
+            ['School B', '$15', '$0'],
+            ['School C', '$10', ''],
+        ],
+        'headers': ['Ball number', '1-4', '5-10'],
+    },
+}
+
+
+
+
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <p>The following table shows the payoffs:</p>
+
+    <table class="lottery-table">
+        <thead>
+            <tr>
+                {% for header in headers %}
+                    <th class="cell-{{ header }}">{{ header }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="cell-ball-number">School A</td>
+                <td colspan="3" class="merged-cell">$10</td>  <!-- Merge all columns -->
+            </tr>
+            <tr>
+                <td class="cell-ball-number">School B</td>
+                <td colspan="2" class="merged-cell">$10</td>  <!-- Merge columns 1-8 and 9-15 -->
+                <td class="cell-8-10">$0</td>  <!-- Column 16-20 -->
+            </tr>
+            <tr>
+                <td class="cell-ball-number">School C</td>
+                <td class="cell-1-4">$15</td>  <!-- Column 1-8 -->
+                <td colspan="2" class="merged-cell">$0</td>  <!-- Merge columns 9-15 and 16-20 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

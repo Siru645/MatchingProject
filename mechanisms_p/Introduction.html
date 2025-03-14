@@ -1,0 +1,18 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        This page is the introduction for Part 2
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+
+    <div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

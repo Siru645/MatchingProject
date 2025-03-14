@@ -1,0 +1,101 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Comprehension Check
+    </div>
+{{ endblock }}
+
+{% block content %}
+<div class="narrow-body">
+    <p> Please answer all questions correctly to proceed. </p>
+
+    <div class="form-group">
+        1. If your answer to the chosen question is "C is better than A", you will be paid based on:
+        <div class="radio-select-option">
+            {{ form.q1 }}
+            {% if form.q1.errors %}
+                {% for error in form.q1.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        2. If your answer to the chosen question is "Cannot compare A and B", you will be paid based on:
+        <div class="radio-select-option">
+            {{ form.q2 }}
+            {% if form.q2.errors %}
+                {% for error in form.q2.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <p> Use the following payoff table to answer questions 3 and 4 </p>
+
+    <table class="lottery-table">
+        <colgroup>
+            <col style="width: 32%;">
+            <col style="width: 27%;">
+            <col style="width: 20.5%;">
+            <col style="width: 20.5%;">
+        </colgroup>
+        <tr>
+            <th>Ball number</th>
+            <th>1--4</th>
+            <th>5--7</th>
+            <th>8--10</th>
+        </tr>
+        <tr>
+            <td>School A</td>
+            <td>$15</td>
+            <td colspan="2">$0</td>
+        </tr>
+        <tr>
+            <td>School B</td>
+            <td colspan="2">$10</td>
+            <td>$0</td>
+        </tr>
+        <tr>
+            <td>School C</td>
+            <td colspan="3">$15 or $0</td>
+
+        </tr>
+    </table>
+
+    <div class="form-group">
+        3. If your payoff is based on School B, a ball will be drawn from:
+        <div class="radio-select-option">
+            {{ form.q3 }}
+            {% if form.q3.errors %}
+                {% for error in form.q3.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        4. If your payoff is based on School C, a ball will be drawn from:
+        <div class="radio-select-option">
+            {{ form.q4 }}
+            {% if form.q4.errors %}
+                {% for error in form.q4.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+</div>
+{% endblock %}

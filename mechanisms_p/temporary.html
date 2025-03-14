@@ -1,0 +1,21 @@
+The collapsible function
+// Collapsible functionality
+        var coll = document.getElementsByClassName("collapsible");
+        for (var i = 0; i < coll.length; i++) {
+            // Set initial state to collapsed
+            var content = coll[i].nextElementSibling;
+            content.style.maxHeight = null; // Ensure it starts collapsed
+            content.classList.remove("content-open");
+
+            coll[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    content.classList.remove("content-open");
+                } else {
+                    content.style.maxHeight = "1000px"; // Set a large enough value to fully display the content
+                    content.classList.add("content-open");
+                }
+            });
+        }

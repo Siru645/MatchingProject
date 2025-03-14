@@ -1,0 +1,54 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Part 2 Round {{ round_number }} Matching Results
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="result-container">
+
+        <div class="school-details">
+            <h4>Your Assignment Details:</h4>
+
+            <p>As <span class="student-role">Student {{ student_role }}</span>, you have been matched with
+            <span class="assigned-school">School {{ assigned_school }}</span>.
+            <br><span class="assigned-school">School {{ assigned_school }}</span> means if this round is chosen at the end of the experiment: {{ your_school_details }}.</p>
+        </div>
+
+        <div class="matching-summary">
+            <h4>Group Matching Summary:</h4>
+            <table class="matching-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Assigned School</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in players_with_details %}
+                        <tr {% if p.is_you %}class="you-row"{% endif %}>
+                            <td>Student {{ p.student_role }} {% if p.is_you %}(You){% endif %}</td>
+                            <td>School {{ p.assigned_school }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if round_number < C.NUM_ROUNDS %}
+            <p>Please click "Next" to continue to the next round.</p>
+        {% else %}
+            <p>This completes all rounds of the matching experiment. Thank you for your participation!</p>
+        {% endif %}
+    </div>
+
+    <div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

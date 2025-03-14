@@ -1,0 +1,44 @@
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{{ static 'global/global_style.css' }}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+    Welcome
+    </div>
+{{ endblock }}
+{{ block content }}
+
+<div class="narrow-body">
+    <div class="instructions-subheading">No Talking Allowed</div>
+    <p>
+        This is an experiment of decision-making. You can make a considerable amount of money if you follow the
+        instructions and make good decisions. We kindly ask you not to talk with other students. If you have
+        any questions, please raise your hand and an experimenter will approach you and answer your questions in private.
+    </p>
+
+    <div class="instructions-subheading">Privacy</div>
+    <p>
+        This experiment is structured so that no one, including the experimenters or the other participants, will ever
+        know your personal decision. Your privacy is guaranteed because neither your name nor student ID number will be entered
+        into the computer that records your decisions in the experiment. The only identifying information that will be used
+        is the seat number.
+    </p>
+
+    <div class="instructions-subheading">Multiple Rounds</div>
+    <p>
+        The experiment consists of two parts of questions, and each part consists of one round of school comparison task
+        and ten rounds of school choice decisions.  Each round is equally likely to be selected to determine your earnings
+        at the end of the experiment, so you should take each round seriously.
+    </p>
+
+    <div class="instructions-subheading">Cash Payoffs</div>
+    <p>
+        You will get $5 base payment for participating, and additional earnings based on ONE randomly selected round.
+        You will be paid in US dollars upon finishing the experiment.
+    </p>
+
+    <div class="next-button">{{ next_button }}</div>
+</div>
+
+{{ endblock }}
