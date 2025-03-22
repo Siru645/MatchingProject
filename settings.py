@@ -1,10 +1,11 @@
+
 from os import environ
 
 
 SESSION_CONFIGS = [
     dict(
         name='DA_One',
-        app_sequence=['instruction', 'preference', 'mechanisms'],
+        app_sequence=['instruction', 'preference', 'mechanisms', 'survey_payment'],
         num_demo_participants=12,
         treatment='DA_O' #Treatment identifier stored in 'treatment'
     ),
@@ -42,6 +43,7 @@ SESSION_CONFIG_DEFAULTS = dict(
 PARTICIPANT_FIELDS = []
 SESSION_FIELDS = []
 
+
 ROOMS = [
     dict(
         name='econ101',
@@ -55,6 +57,7 @@ ROOMS = [
     ),
     dict(name='live_demo', display_name='Room for live demo (no participant labels)'),
 ]
+
 # ISO-639 code
 # for example: de, fr, ja, ko, zh-hans
 LANGUAGE_CODE = 'en'

@@ -12,34 +12,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 4  # Simplified to 4 rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'get $15'
         },
         'Table3': {
-            'A': 'get $10',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0'
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
-            'A': 'get $10',
-            'B': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0',
-            'C': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0'
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0'
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
         }
     }
 
@@ -737,12 +737,10 @@ class WaitForGroupMembers(WaitPage):
 
         # Get the treatment from session config
         treatment = group.session.config['treatment']
+        matching_result = None
 
         print(f"Treatment: {treatment}")
         print(f"Number of players: {len(players)}")
-        for player in players:
-            print(f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}")
-
         try:
             # Try to import the mechanism functions
             if treatment == 'DA_P':
@@ -772,12 +770,22 @@ class WaitForGroupMembers(WaitPage):
             default_matching = {player.student_role: 'No match' for player in players}
             for player in players:
                 player.assigned_school = default_matching.get(player.student_role, "No match")
-            return default_matching
+            matching_result = default_matching
+
+        # Store the assigned school in participant vars for each player
+        for player in players:
+            # Store a direct reference for easier access
+            player.participant.vars[f'mechanisms_round{player.round_number}'] = {
+                'assigned_school': player.assigned_school
+            }
+            print(f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}")
+        return matching_result
 
 
 class Results(Page):
     @staticmethod
     def vars_for_template(player: Player):
+
         # Get all players in the group
         group_players = player.group.get_players()
 

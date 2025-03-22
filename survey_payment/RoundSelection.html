@@ -1,0 +1,36 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Round Selection
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="result-container">
+        <div class="alert alert-info">
+            <p><strong>Note:</strong> Your final payment will be determined after the balls are drawn from the urns.</p>
+        </div>
+
+        <div class="school-details">
+            <h4>Round Selection</h4>
+            <p>The "{{ comparison_display }}" in {{ app_display }} Round {{ round_number }} is randomly selected for your payment.</p>
+
+            <p>{{ choice_explanation }}</p>
+
+            <p>School {{ payment_choice }} details: {{ payment_description }}.</p>
+
+
+        </div>
+
+        <!-- No next button per requirements -->
+    </div>
+</div>
+
+
+{{ endblock }}

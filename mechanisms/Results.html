@@ -14,9 +14,12 @@
 <div class="narrow-body">
     <div class="result-container">
 
-        <div class="result-message">
-            As <span class="student-role">Student {{ student_role }}</span>, you have been matched with
-            <span class="assigned-school">{{ assigned_school }}</span>.
+        <div class="school-details">
+            <h4>Your Assignment Details:</h4>
+
+            <p>As <span class="student-role">Student {{ student_role }}</span>, you have been matched with
+            <span class="assigned-school">School {{ assigned_school }}</span>.
+            <br><span class="assigned-school">School {{ assigned_school }}</span> means if this round is chosen at the end of the experiment: {{ your_school_details }}.</p>
         </div>
 
         <div class="matching-summary">

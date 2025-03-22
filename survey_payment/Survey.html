@@ -1,9 +1,36 @@
-{{ block title }}
-    Page title
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
 {{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Post-Experiment Survey
+    </div>
+{{ endblock }}
+
 {{ block content }}
+<div class="narrow-body">
+    <div class="instructions">
+        <p>Thank you for participating in this experiment. Please complete this short survey before we determine your payment.</p>
+    </div>
 
-    {{ formfields }}
-    {{ next_button }}
+    <div class="survey-container">
+        <div class="form-group">
+            <div class="instructions-subheading">{{ form.understanding.label }}</div>
+            <div class="radio-group">
+                {{ form.understanding }}
+                <div class="scale-labels">
+                    <span>Not at all</span>
+                    <span>Very well</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+</div>
 {{ endblock }}

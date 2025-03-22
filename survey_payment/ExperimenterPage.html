@@ -1,0 +1,43 @@
+{% load static %}
+
+{% block style %}
+    <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{% endblock %}
+
+{% block title %}
+    <div class="narrow-body">
+        Experimenter Lottery Input
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-body">
+    <div class="result-container">
+        <h4>Enter Lottery Results</h4>
+        <p>Please input the results of the ball draws. This will determine the final payments for all participants.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_admin_password">Admin Password:</label>
+                {{ form.admin_password }}
+            </div>
+            <div class="form-group">
+                {{ form.ambiguous_lottery_result.label_tag }}
+                {{ form.ambiguous_lottery_result }}
+            </div>
+            <div class="form-group">
+                {{ form.risky_lottery46_result.label_tag }}
+                {{ form.risky_lottery46_result }}
+            </div>
+            <div class="form-group">
+                {{ form.risky_lottery73_result.label_tag }}
+                {{ form.risky_lottery73_result }}
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Results</button>
+        </form>
+
+        <p><strong>Note:</strong> After submitting, use the oTree monitor to advance all participants to the FinalPayment page.</p>
+    </div>
+</div>
+{% endblock %}

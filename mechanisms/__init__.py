@@ -15,34 +15,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 4  # Simplified to 4 rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'get $15'
         },
         'Table3': {
-            'A': 'get $10',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0'
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
-            'A': 'get $10',
-            'B': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0',
-            'C': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0'
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $10 and 3 labeled $0'
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $15 and some labeled $0',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $15 and 6 labeled $0',
-            'C': 'get $10'
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
         }
     }
 
@@ -291,14 +291,50 @@ class WaitForGroupMembers(WaitPage):
             # Default to TTC if treatment is not specified or unknown
             ttc_o(players)
 
+        # Store the assigned school in participant vars for each player
+        for player in players:
+            # Store a direct reference for easier access
+            player.participant.vars[f'mechanisms_round{player.round_number}'] = {
+                'assigned_school': player.assigned_school
+            }
+
 
 class Results(Page):
     @staticmethod
     def vars_for_template(player: Player):
+        # Get all players in the group
+        group_players = player.group.get_players()
+
+        # Create a list of players with their school details
+        players_with_details = []
+        for p in group_players:
+            # Get the correct table for each specific player based on their type and the round
+            player_table_name = p.get_table_name()
+            player_table_instructions = C.TABLE_INSTRUCTIONS[player_table_name]
+
+            player_info = {
+                'id': p.id_in_group,
+                'student_role': p.student_role,
+                'assigned_school': p.assigned_school,
+                'is_you': p.id_in_group == player.id_in_group,
+                'school_details': player_table_instructions[p.assigned_school],
+                'table_name': player_table_name
+            }
+            players_with_details.append(player_info)
+
+        # Get your own table instructions and school details
+        your_table_name = player.get_table_name()
+        your_table_instructions = C.TABLE_INSTRUCTIONS[your_table_name]
+        your_school_details = your_table_instructions[player.assigned_school]
+
+        # Create a dictionary for the template
         return {
             'assigned_school': player.assigned_school,
             'round_number': player.round_number,
-            'student_role': player.student_role
+            'student_role': player.student_role,
+            'your_school_details': your_school_details,
+            'players_with_details': players_with_details,
+            'table_name': your_table_name
         }
 
 

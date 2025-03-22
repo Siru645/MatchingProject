@@ -3,7 +3,7 @@ from otree.api import *
 import random
 
 doc = """
-This file   includes the welcome page, instructions and examples for Part 1, and a comprehension check 
+This file includes the welcome page, instructions and examples for Part 1, and a comprehension check 
 """
 
 class C(BaseConstants):
@@ -14,8 +14,8 @@ class C(BaseConstants):
     CORRECT_ANSWERS = {
         'q1': 'School C',
         'q2': 'Some other student’s definitive answer to the same question',
-        'q3': 'An urn containing 7 balls labeled $10 and 3 balls labeled $0',
-        'q4': 'An urn containing some balls labeled $15 and some labeled $0',
+        'q3': 'An urn containing 7 balls labeled $15 and 3 balls labeled $8',
+        'q4': 'An urn containing some balls labeled $18 and some labeled $8',
     }
 
 def creating_session(self):
@@ -26,7 +26,6 @@ def creating_session(self):
     for p, type_number in zip(players, types):
         p.participant_type = type_number  # Store in player model for data export
         p.participant.vars['type'] = type_number
-        print(f"Player {p.id_in_group} assigned type {type_number}")
 
 class Subsession(BaseSubsession):
     pass
@@ -53,16 +52,16 @@ class Player(BasePlayer):
     )
 
     q3 = models.StringField(
-        choices=['An urn containing 4 balls labeled $15 and 6 balls labeled $0',
-                 'An urn containing some balls labeled $15 and some labeled $0',
-                 'An urn containing 7 balls labeled $10 and 3 balls labeled $0'],
+        choices=['An urn containing 4 balls labeled $18 and 6 balls labeled $8',
+                 'An urn containing some balls labeled $18 and some labeled $8',
+                 'An urn containing 7 balls labeled $15 and 3 balls labeled $8'],
         widget=widgets.RadioSelect
     )
 
     q4 = models.StringField(
-        choices=['An urn containing 4 balls labeled $15 and 6 balls labeled $0',
-                 'An urn containing some balls labeled $15 and some labeled $0',
-                 'An urn containing 7 balls labeled $10 and 3 balls labeled $0'],
+        choices=['An urn containing 4 balls labeled $18 and 6 balls labeled $8',
+                 'An urn containing some balls labeled $18 and some labeled $8',
+                 'An urn containing 7 balls labeled $15 and 3 balls labeled $8'],
         widget=widgets.RadioSelect
     )
 
@@ -93,4 +92,4 @@ class Break(Page):
     pass
 
 #page_sequence = [Welcome, ComprehensionCheck, Examples, Break]
-page_sequence = [Welcome]
+page_sequence = [Welcome, Examples]
