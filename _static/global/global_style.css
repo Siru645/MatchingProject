@@ -335,6 +335,22 @@ ul{
     font-style: italic;
 }
 
+.payment-box {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.total-payment {
+    font-size: 1.2em;
+    color: #28a745;
+    border-top: 1px solid #dee2e6;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
 /*All above has been used      */
 
 .example-table {

@@ -580,6 +580,8 @@ class Player(BasePlayer):
     assigned_school = models.StringField()
     # Store the preference list(s) shown on the page
     preference_lists = models.StringField()
+    # Store the initial random order of schools
+    initial_school_order = models.StringField()
 
     # Define fields to store answers
     ab = models.StringField(choices=['A is better than B', 'B is better than A', 'Cannot compare A and B'],

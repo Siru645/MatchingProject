@@ -1,4 +1,5 @@
-{% load static %}
+
+{% load otree static %}
 
 {% block style %}
     <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
@@ -15,29 +16,25 @@
     <div class="result-container">
         <h4>Enter Lottery Results</h4>
         <p>Please input the results of the ball draws. This will determine the final payments for all participants.</p>
-
         <form method="post">
-            {% csrf_token %}
             <div class="form-group">
-                <label for="id_admin_password">Admin Password:</label>
-                {{ form.admin_password }}
+                {% formfield player.admin_password %}
             </div>
             <div class="form-group">
-                {{ form.ambiguous_lottery_result.label_tag }}
-                {{ form.ambiguous_lottery_result }}
+                {% formfield player.ambiguous_lottery_result %}
             </div>
             <div class="form-group">
-                {{ form.risky_lottery46_result.label_tag }}
-                {{ form.risky_lottery46_result }}
+                {% formfield player.risky_lottery46_result %}
             </div>
             <div class="form-group">
-                {{ form.risky_lottery73_result.label_tag }}
-                {{ form.risky_lottery73_result }}
+                {% formfield player.risky_lottery73_result %}
             </div>
-            <button type="submit" class="btn btn-primary">Submit Results</button>
+            <button type="submit" class="btn btn-primary">Next</button>
         </form>
-
         <p><strong>Note:</strong> After submitting, use the oTree monitor to advance all participants to the FinalPayment page.</p>
+        {% if form.errors %}
+            <div style="color: red;">{{ form.errors }}</div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

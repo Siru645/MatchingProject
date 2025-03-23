@@ -1,16 +1,16 @@
 {% load static %}
 
-{{ block style }}
+{% block style %}
    <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
-{{ endblock }}
+{% endblock %}
 
-{{ block title }}
+{% block title %}
     <div class="narrow-body">
         Final Payment
     </div>
-{{ endblock }}
+{% endblock %}
 
-{{ block content }}
+{% block content %}
 <div class="narrow-body">
     <div class="result-container">
         {% if is_provisional %}
@@ -24,42 +24,27 @@
         {% endif %}
 
         <div class="school-details">
-            <h4>Final Payment Details</h4>
+            <h4>Round Selection</h4>
 
             <p>Your payment is based on {{ app_display }} Round {{ round_number }} - {{ comparison_display }}.</p>
 
-            <p>You will be paid according to School {{ payment_choice }}: {{ payment_description }}</p>
+            <p>You will be paid according to School {{ payment_choice }}: {{ payment_description }}.</p>
 
             {% if not is_provisional %}
                 <p><strong>Lottery Result:</strong> {{ lottery_result_details }}</p>
+                <div class="payment-box">
+                    <p><strong>School {{ payment_choice }} payment:</strong> {{ payment_amount }}</p>
+                    <p><strong>Participation fee:</strong> {{ participation_fee }}</p>
+                    <p class="total-payment"><strong>Total earnings:</strong> {{ total_payment }}</p>
+                </div>
             {% endif %}
-
-            <div class="payment-box">
-                <p><strong>School {{ payment_choice }} payment:</strong> ${{ payment_amount }}</p>
-                <p><strong>Participation fee:</strong> ${{ participation_fee }}</p>
-                <p class="total-payment"><strong>Total earnings:</strong> ${{ total_payment }}</p>
-            </div>
         </div>
     </div>
 
-    <div class="next-button">{{ next_button }}</div>
+    <div class="next-button">{% next_button %}</div>
 </div>
 
 <style>
-.payment-box {
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 5px;
-    padding: 15px;
-    margin-top: 20px;
-}
 
-.total-payment {
-    font-size: 1.2em;
-    color: #28a745;
-    border-top: 1px solid #dee2e6;
-    padding-top: 10px;
-    margin-top: 10px;
-}
 </style>
-{{ endblock }}
+{% endblock %}
