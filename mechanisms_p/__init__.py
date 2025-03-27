@@ -585,11 +585,11 @@ class Player(BasePlayer):
 
     # Define fields to store answers
     ab = models.StringField(choices=['A is better than B', 'B is better than A', 'Cannot compare A and B'],
-                                   widget=widgets.RadioSelect,)
+                                   widget=widgets.RadioSelect, initial='A is better than B')
     ac = models.StringField(choices=['A is better than C', 'C is better than A', 'Cannot compare A and C'],
-                                   widget=widgets.RadioSelect,)
+                                   widget=widgets.RadioSelect, initial='A is better than C')
     bc = models.StringField(choices=['B is better than C', 'C is better than B', 'Cannot compare B and C'],
-                                   widget=widgets.RadioSelect,)
+                                   widget=widgets.RadioSelect,  initial='Cannot compare B and C')
 
     # Add field for irrationality indicator
     irrational_indicator = models.IntegerField(initial=0)  # 0=rational, 1=cyclical, 2=intransitive
