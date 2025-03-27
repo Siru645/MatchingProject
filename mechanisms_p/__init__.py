@@ -9,36 +9,36 @@ mechanisms for pairwise comparison submission
 class C(BaseConstants):
     NAME_IN_URL = 'mechanisms_p'
     PLAYERS_PER_GROUP = 3
-    NUM_ROUNDS = 4  # Simplified to 4 rounds
+    NUM_ROUNDS = 20  # Simplified to 4 rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
             'C': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
             'C': 'get $15'
         },
         'Table3': {
             'A': 'get $15',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
             'A': 'get $15',
-            'B': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8',
-            'C': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8'
+            'B': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
+            'C': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
             'C': 'get $15'
         }
     }
@@ -88,7 +88,7 @@ def creating_session(self):
         p.initial_school_order = ','.join(schools)
 
         # Assign student role based on type and round
-        if self.round_number <= 2:
+        if self.round_number <= C.NUM_ROUNDS*0.5:
             # First two rounds
             if p.participant_type == 1:
                 p.student_role = 'a'
@@ -682,6 +682,10 @@ class Introduction(Page):
     def is_displayed(player: Player):
         return player.round_number == 1
 
+class Introduction2(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 1
 
 class SubmitPreference(Page):
     form_model = 'player'
@@ -823,10 +827,16 @@ class Results(Page):
             'table_name': your_table_name
         }
 
+class WaitPage1(WaitPage):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
 
 page_sequence = [
     Introduction,
+    Introduction2,
     SubmitPreference,
     WaitForGroupMembers,
-    Results
+    Results,
+    WaitPage1
 ]

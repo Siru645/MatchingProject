@@ -49,9 +49,9 @@ TABLES = {
    },
    'Table6': {
        'rows': [
-           {'school': 'School A', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
-           {'school': 'School B', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]},
-           {'school': 'School C', 'cells': [{'value': '$15', 'colspan': 2}]}
+           {'school': 'A', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
+           {'school': 'B', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]},
+           {'school': 'C', 'cells': [{'value': '$15', 'colspan': 2}]}
        ],
        'headers': ['Ball number', '1-4', '5-10'],
        'column_widths': ['32%', '27%', '41%']

@@ -46,16 +46,15 @@ SESSION_FIELDS = []
 
 ROOMS = [
     dict(
-        name='econ101',
-        display_name='Econ 101 class',
+        name='matching',
+        display_name='matching',
         participant_label_file='_rooms/excenlab.txt',
     ),
     dict(
-        name='econ102',
-        display_name='Econ 102 class',
+        name='optional',
+        display_name='optional',
         participant_label_file='_rooms/excenlab.txt',
-    ),
-    dict(name='live_demo', display_name='Room for live demo (no participant labels)'),
+    )
 ]
 
 # ISO-639 code

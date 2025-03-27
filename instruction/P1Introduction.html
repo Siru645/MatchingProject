@@ -1,0 +1,90 @@
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{{ static 'global/global_style.css' }}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Part 1: School comparison (2 rounds)
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+
+<div class="instructions-subheading">What You’ll Do</div>
+    <p>
+        In each round, you'll see a table showing three schools (A, B, and C). Each school offers different chances to win money.
+        You'll answer three simple questions comparing these schools.
+    </p>
+
+<div class="instructions-subheading">How Schools Determine Your Payment</div>
+    <ul>
+        <li>Each school represents a container with 10 balls inside</li>
+        <li>Each ball has a dollar amount written on it</li>
+        <li>Your payment is determined by drawing ONE ball from the school's container</li>
+        <li>You can examine all containers after the experiment</li>
+    </ul>
+    <p> </p>
+<div class="instructions-subheading">An Example of School Payoff Table</div>
+    <p> </p>
+    <table class="lottery-table">
+        <colgroup>
+            <col style="width: 32%;">
+            <col style="width: 27%;">
+            <col style="width: 20.5%;">
+            <col style="width: 20.5%;">
+        </colgroup>
+        <tr>
+            <th>Ball number</th>
+            <th>1--4</th>
+            <th>5--7</th>
+            <th>8--10</th>
+        </tr>
+        <tr>
+            <td>School A</td>
+            <td>$18</td>
+            <td colspan="2">$8</td>
+        </tr>
+        <tr>
+            <td>School B</td>
+            <td colspan="3">$18 or $8</td>
+        </tr>
+        <tr>
+            <td>School C</td>
+            <td colspan="2">$15</td>
+            <td>$8</td>
+        </tr>
+    </table>
+
+    <p> The school payoff table says that: </p>
+    <ul>
+        <li> School A: one ball will be drawn from the container containing 4 balls labeled $18 and 6 balls labeled $8 </li>
+        <li> School B: one ball will be drawn from the container containing some balls labeled $18 and some labeled $8 </li>
+        <li> School C: one ball will be drawn from the container containing 7 balls labeled $15 and 3 balls labeled $8 </li>
+    </ul>
+
+<div class="instructions-subheading">Your Task in Each Round</div>
+
+    <p> Compare schools in pairs by answering three questions, here is an example question: </p>
+    <img src="{{ static 'picture_video/instruction_example.png'}}"
+        width='28%'/>
+    <p></p>
+
+<div class="instructions-subheading">How You Get Paid</div>
+
+    <p> If one round of Part 1 is selected for payment:
+         <br> 1. ONE of your answers will be randomly chosen
+         <br> 2. Your answer determines your payment:
+    </p>
+    <ul style="margin-top: -15px;">
+        <li> If you chose "better than", you will be paid based on the school you selected as better.
+        For instance, if your answer is "C is better than A", you will be paid based on school C.</li>
+        <li> If you chose "cannot compare", you may pick another participant who has made a definitive
+        choice for this question and use their answer to determine your payment.
+        For example, suppose your answer to Q2 is "Cannot compare A and C", and participant 5, 12, and 16 have provided definitive answers,
+        you can choose one of their answers to determine your payment.</li>
+    </ul>
+
+<div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

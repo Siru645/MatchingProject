@@ -14,33 +14,33 @@ class C(BaseConstants):
     ADMIN_PASSWORD = '2025'
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
             'C': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
             'C': 'get $15'
         },
         'Table3': {
             'A': 'get $15',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
             'A': 'get $15',
-            'B': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8',
-            'C': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8'
+            'B': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
+            'C': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
             'C': 'get $15'
         }
     }
@@ -70,15 +70,100 @@ def creating_session(subsession):
 
 
 class Player(BasePlayer):
+    # Demographics
+    age = models.IntegerField(label='1. How old are you?', min=13, max=125)
+
+    gender = models.StringField(
+        choices=[
+            ['Male', 'Male'],
+            ['Female', 'Female'],
+            ['Other', 'Other'],
+            ['I prefer not to say.', 'I prefer not to say.'],
+        ],
+        label='2. What is your gender?',
+        widget=widgets.RadioSelect,
+    )
+
+    race = models.IntegerField(
+        label="3. Which race or ethnicity best describes you? ",
+        choices=[
+            [1, 'White or Caucasian'],
+            [2, 'Black or African-American'],
+            [3, 'Hispanic or Latino'],
+            [4, 'Asian'],
+            [5, 'Native American'],
+            [6, 'Mixed Race or Multi-Racial'],
+            [7, 'Other'],
+        ],
+        widget=widgets.RadioSelect,
+    )
+
+    # academics
+    study_year = models.IntegerField(
+        label="4. What year are you?",
+        choices=[
+            [1, '1st-year undergraduate'],
+            [2, '2nd-year undergraduate'],
+            [3, '3rd-year undergraduate'],
+            [4, '4th-year undergraduate'],
+            [5, 'Graduate'],
+            [0, 'Other'],
+        ],
+        widget=widgets.RadioSelect,
+    )
+
+    study_field = models.StringField(
+        choices=[
+            ['Arts and Humanities', 'Arts and Humanities'],
+            ['Business', 'Business'],
+            ['Economics', 'Economics'],
+            ['Engineering', 'Engineering'],
+            ['Finance', 'Finance'],
+            ['Mathematics', 'Mathematics'],
+            ['Medicine', 'Medicine'],
+            ['Natural Science', 'Natural Science'],
+            ['Psychology', 'Psychology'],
+            ['Social Studies', 'Social Studies'],
+            ['Other', 'Other'],
+        ],
+        label='5) What is your field of study',
+        widget=widgets.RadioSelect,
+    )
+
+    gpa_avg = models.FloatField(
+        label="6. What is your average GPA?",
+        choices=[
+            [0.5, 'Less than 1'],
+            [1.5, 'Between 1 and 2'],
+            [2.25, 'Between 2 and 2.5'],
+            [2.75, 'Between 2.5 and 3'],
+            [3.25, 'Between 3 and 3.5'],
+            [3.75, 'More than 3.5'],
+        ],
+        widget=widgets.RadioSelect,
+    )
+
+    experience = models.IntegerField(
+        label="7. Please indicate how many decision-making experiments you have participated in (including this experiment).",
+        choices=[
+            [1, 'This is the first time.'],
+            [2, '2 - 4'],
+            [3, '5 - 7'],
+            [4, '8 or more'],
+            [0, 'I prefer not to say.']
+        ],
+        widget=widgets.RadioSelect,
+    )
+
     admin_password = models.StringField(blank=True)
     ambiguous_lottery_result = models.CurrencyField(choices=[cu(8), cu(18)],
-                                                    label="Result of draw from ambiguous urn (some balls $18, some balls $8):",
+                                                    label="Result of draw from the container with some balls $18, some balls $8:",
                                                     widget=widgets.RadioSelectHorizontal)
     risky_lottery46_result = models.CurrencyField(choices=[cu(8), cu(18)],
-                                                  label="Result of draw from risky urn (4 balls $18, 6 balls $8):",
+                                                  label="Result of draw from the container with 4 balls $18, 6 balls $8:",
                                                   widget=widgets.RadioSelectHorizontal)
     risky_lottery73_result = models.CurrencyField(choices=[cu(8), cu(15)],
-                                                  label="Result of draw from risky urn (7 balls $15, 3 balls $8):",
+                                                  label="Result of draw from the container with 7 balls $15, 3 balls $8:",
                                                   widget=widgets.RadioSelectHorizontal)
     understanding = models.IntegerField(label="On a scale from 1-7, how well did you understand the tasks?",
                                         choices=[1, 2, 3, 4, 5, 6, 7], widget=widgets.RadioSelectHorizontal)
@@ -227,14 +312,25 @@ class Player(BasePlayer):
         return TABLES[table_name], table_name
 
 
+class SurveyInstructions(Page):
+
+    pass
+
 class Survey(Page):
     form_model = 'player'
-    form_fields = ['understanding']
+    form_fields = [
+        'age',
+        'gender',
+        'race',
+        'study_year',
+        'study_field',
+        'gpa_avg',
+        'experience',
+    ]
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
         player.set_payment_choice()
-
 
 class RoundSelection(Page):
     @staticmethod
@@ -326,11 +422,11 @@ class FinalPayment(Page):
         lottery_result_details = ""
         if not is_provisional:
             if "some balls labeled $18 and some labeled $8" in player.payment_description:
-                lottery_result_details = f"Drawing from ambiguous urn: ${player.session.vars.get('ambiguous_lottery_result', 18)}"
+                lottery_result_details = f"${player.session.vars.get('ambiguous_lottery_result', 18)}"
             elif "$18 and 6 labeled $8" in player.payment_description:
-                lottery_result_details = f"Drawing from risky urn (4 $18, 6 $8): ${player.session.vars.get('risky_lottery46_result', 18)}"
+                lottery_result_details = f"${player.session.vars.get('risky_lottery46_result', 18)}"
             elif "$15 and 3 labeled $8" in player.payment_description:
-                lottery_result_details = f"Drawing from risky urn (7 $15, 3 $8): ${player.session.vars.get('risky_lottery73_result', 15)}"
+                lottery_result_details = f"${player.session.vars.get('risky_lottery73_result', 15)}"
             elif "get $15" in player.payment_description:
                 lottery_result_details = "You receive $15 for sure."
         return {
@@ -359,6 +455,7 @@ class ThankYou(Page):
 
 
 page_sequence = [
+    SurveyInstructions,
     Survey,
     RoundSelection,
     ExperimenterPage,

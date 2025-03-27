@@ -13,24 +13,22 @@
 {{ block content }}
 <div class="narrow-body">
     <div class="instructions">
-        <p>Thank you for participating in this experiment. Please complete this short survey before we determine your payment.</p>
+        <p>Please complete this short survey before we determine your payment.</p>
     </div>
 
-    <div class="survey-container">
+    {{for question in form}}
         <div class="form-group">
-            <div class="instructions-subheading">{{ form.understanding.label }}</div>
-            <div class="radio-group">
-                {{ form.understanding }}
-                <div class="scale-labels">
-                    <span>Not at all</span>
-                    <span>Very well</span>
-                </div>
+                {{question.label}}
+            <div class="radio-select-option">
+                {{ question }}
+                {% if question.errors %}
+                    {% for error in question.errors %}
+                        <div class="error-message">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
             </div>
         </div>
-    </div>
+    {{endfor}}
+    <div class="next-button">{{ next_button }}</div>
 
-    <div class="next-button">
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </div>
-</div>
-{{ endblock }}
+{% endblock %}

@@ -14,8 +14,8 @@ class C(BaseConstants):
     CORRECT_ANSWERS = {
         'q1': 'School C',
         'q2': 'Some other student’s definitive answer to the same question',
-        'q3': 'An urn containing 7 balls labeled $15 and 3 balls labeled $8',
-        'q4': 'An urn containing some balls labeled $18 and some labeled $8',
+        'q3': 'An container with 7 balls labeled $15 and 3 balls labeled $8',
+        'q4': 'An container with some balls labeled $18 and some labeled $8',
     }
 
 def creating_session(self):
@@ -52,20 +52,27 @@ class Player(BasePlayer):
     )
 
     q3 = models.StringField(
-        choices=['An urn containing 4 balls labeled $18 and 6 balls labeled $8',
-                 'An urn containing some balls labeled $18 and some labeled $8',
-                 'An urn containing 7 balls labeled $15 and 3 balls labeled $8'],
+        choices=['An container with 4 balls labeled $18 and 6 balls labeled $8',
+                 'An container with some balls labeled $18 and some labeled $8',
+                 'An container with 7 balls labeled $15 and 3 balls labeled $8'],
         widget=widgets.RadioSelect
     )
 
     q4 = models.StringField(
-        choices=['An urn containing 4 balls labeled $18 and 6 balls labeled $8',
-                 'An urn containing some balls labeled $18 and some labeled $8',
-                 'An urn containing 7 balls labeled $15 and 3 balls labeled $8'],
+        choices=['An container with 4 balls labeled $18 and 6 balls labeled $8',
+                 'An container with some balls labeled $18 and some labeled $8',
+                 'An container with 7 balls labeled $15 and 3 balls labeled $8'],
         widget=widgets.RadioSelect
     )
 
+class Consent(Page):
+    pass
 
+class Welcome(Page):
+    pass
+
+class P1Introduction(Page):
+    pass
 
 class ComprehensionCheck(Page):
     form_model = 'player'
@@ -82,14 +89,12 @@ class ComprehensionCheck(Page):
         return error_messages
 
 
-class Welcome(Page):
+class WaitPage1(WaitPage):
+    title_text = "Please wait"
+    body_text = "Waiting for other participants to complete."
+
+class BreakPage(Page):
     pass
 
-class Examples(Page):
-    pass
-
-class Break(Page):
-    pass
-
-#page_sequence = [Welcome, ComprehensionCheck, Examples, Break]
-page_sequence = [Welcome, Examples]
+#page_sequence = [Welcome, ComprehensionCheck, P1Introduction, Break]
+page_sequence = [Consent, Welcome, P1Introduction, ComprehensionCheck, WaitPage1, BreakPage]

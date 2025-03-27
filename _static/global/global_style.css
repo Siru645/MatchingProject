@@ -5,6 +5,12 @@
     display: block; /* Ensure block behavior */
 }
 
+.consent-subheading{
+    padding-top:4pt;
+    color: #0d6dfb;
+    font-weight:bold;
+}
+
 .next-button {
     display: flex;
     justify-content: flex-end;  /* This will align the button to the right */
@@ -484,10 +490,6 @@ font-size:18pt !important;
 font-weight:bold;
 background-color: lightgray;
 }
-
-
-
-
 
 .results-header{
 font-weight:bold;
