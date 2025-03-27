@@ -1,0 +1,14 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="instructions-subheading">Reminder: Your student role and school payoff table will change in the next ten rounds.</div>
+
+<div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

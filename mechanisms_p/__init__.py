@@ -832,11 +832,17 @@ class WaitPage1(WaitPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+class MidReminder(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS*0.5
+
 page_sequence = [
     Introduction,
     Introduction2,
     SubmitPreference,
     WaitForGroupMembers,
     Results,
+    MidReminder,
     WaitPage1
 ]

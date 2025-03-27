@@ -12,7 +12,7 @@ mechanisms for one-list submission
 class C(BaseConstants):
     NAME_IN_URL = 'mechanisms'
     PLAYERS_PER_GROUP = 3
-    NUM_ROUNDS = 20  # Simplified to 4 rounds
+    NUM_ROUNDS = 2  # Simplified to 4 rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
@@ -342,10 +342,16 @@ class WaitPage1(WaitPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+class MidReminder(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS*0.5
+
 page_sequence = [
     Introduction,
     SubmitPreference,
     WaitForGroupMembers,
     Results,
+    MidReminder,
     WaitPage1
 ]
