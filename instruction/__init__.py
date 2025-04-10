@@ -13,7 +13,7 @@ class C(BaseConstants):
     NUM_TYPES = 3
     CORRECT_ANSWERS = {
         'q1': 'School Z',
-        'q2': 'Some other student’s definitive answer to the same question',
+        'q2': 'Selecting some other student’s definitive answer',
         'q3': 'An container with 7 balls labeled $15 and 3 balls labeled $8',
         'q4': 'An container with some balls labeled $18 and some labeled $8',
     }
@@ -41,13 +41,13 @@ class Player(BasePlayer):
     # Questions remain in fixed order
     q1 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Some other student’s definitive answer to the same question'],
+                 'Selecting some other student’s definitive answer'],
         widget=widgets.RadioSelect
     )
 
     q2 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Some other student’s definitive answer to the same question'],
+                 'Selecting some other student’s definitive answer'],
         widget=widgets.RadioSelect
     )
 

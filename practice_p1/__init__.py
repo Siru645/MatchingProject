@@ -331,7 +331,9 @@ class WaitForAllPlayers(WaitPage):
     body_text = "Waiting for all participants to complete this part before continuing."
 
 class BreakPage(Page):
-    pass
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 3
 
 page_sequence = [
     PrefElicitation,

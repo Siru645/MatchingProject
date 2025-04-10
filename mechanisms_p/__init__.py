@@ -693,7 +693,7 @@ class Player(BasePlayer):
             return False
 
         # Round 11 also starts fresh (no inheritance)
-        if self.round_number == 11:
+        if self.round_number == C.NUM_ROUNDS+1:
             return False
 
         # All other rounds should inherit from the previous round
