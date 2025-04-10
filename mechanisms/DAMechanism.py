@@ -10,7 +10,7 @@ def DA(StPrefs, SchPrefs):
         Dictionary mapping students to their assigned schools
     """
     # Define capacity of each school (1 in this case)
-    Cpcty = {'A': 1, 'B': 1, 'C': 1}
+    Cpcty = {'X': 1, 'Y': 1, 'Z': 1}
 
     # Get list of students
     Students = list(StPrefs.keys())  # ['a', 'b', 'c']

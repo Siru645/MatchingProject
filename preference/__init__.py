@@ -13,34 +13,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 2  # Two rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'get $15'
         },
         'Table3': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'C': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
+            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         }
     }
 
@@ -53,11 +53,11 @@ class Group(BaseGroup):
 class Player(BasePlayer):
 
     # Define fields to store answers
-    ab = models.StringField(choices=['A is better than B', 'B is better than A', 'Cannot compare A and B'],
+    xy = models.StringField(choices=['X is better', 'Y is better', 'Cannot compare the two'],
                                    widget=widgets.RadioSelect,)
-    ac = models.StringField(choices=['A is better than C', 'C is better than A', 'Cannot compare A and C'],
+    xz = models.StringField(choices=['X is better', 'Z is better', 'Cannot compare the two'],
                                    widget=widgets.RadioSelect,)
-    bc = models.StringField(choices=['B is better than C', 'C is better than B', 'Cannot compare B and C'],
+    yz = models.StringField(choices=['Y is better', 'Z is better', 'Cannot compare the two'],
                                    widget=widgets.RadioSelect,)
 
     # Add field for irrationality indicator
@@ -66,21 +66,21 @@ class Player(BasePlayer):
     def check_rationality(self):
         # Define cyclical patterns
         cyclical_patterns = [
-            ('A is better than B', 'C is better than A', 'B is better than C'),  # Case 4
-            ('B is better than A', 'A is better than C', 'C is better than B'),  # Case 11
+            ('X is better', 'Z is better', 'Y is better'),  # Case 4
+            ('Y is better', 'X is better', 'Z is better'),  # Case 11
         ]
 
         # Define intransitive patterns
         intransitive_patterns = [
-            ('A is better than B', 'C is better than A', 'Cannot compare B and C'),  # Case 6
-            ('A is better than B', 'Cannot compare A and C', 'B is better than C'),  # Case 7
-            ('B is better than A', 'A is better than C', 'Cannot compare B and C'),  # Case 12
-            ('B is better than A', 'Cannot compare A and C', 'C is better than B'),  # Case 17
-            ('Cannot compare A and B', 'A is better than C', 'C is better than B'),  # Case 20
-            ('Cannot compare A and B', 'C is better than A', 'B is better than C'),  # Case 22
+            ('X is better', 'Z is better', 'Cannot compare the two'),  # Case 6
+            ('X is better', 'Cannot compare the two', 'Y is better'),  # Case 7
+            ('Y is better', 'X is better', 'Cannot compare the two'),  # Case 12
+            ('Y is better', 'Cannot compare the two', 'Z is better'),  # Case 17
+            ('Cannot compare the two', 'X is better', 'Z is better'),  # Case 20
+            ('Cannot compare the two', 'Z is better', 'Y is better'),  # Case 22
         ]
 
-        current_pattern = (self.ab, self.ac, self.bc)
+        current_pattern = (self.xy, self.xz, self.yz)
 
         if current_pattern in cyclical_patterns:
             self.irrational_indicator = 1
@@ -92,7 +92,7 @@ class Player(BasePlayer):
 
 class PrefElicitation(Page):
     form_model = 'player'
-    form_fields = ['ab', 'ac', 'bc']
+    form_fields = ['xy', 'xz', 'yz']
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -136,9 +136,9 @@ class PrefElicitation(Page):
 
         # Store the player's answers in participant.vars
         player.participant.vars[f'preference_{player.round_number}'] = {
-            'ab': player.ab,
-            'ac': player.ac,
-            'bc': player.bc
+            'xy': player.xy,
+            'xz': player.xz,
+            'yz': player.yz
         }
 
 class WaitPage1(WaitPage):

@@ -12,51 +12,59 @@
 
 {{ block content }}
 <div class="narrow-body">
-    <div class="instructions-subheading">Compare each pair of schools according to the following school payoff table.</div>
+    <!-- Information Section -->
+    <div class="information-section">
+        <div class="instructions-subheading">Compare each pair of schools according to the following school payoff table.</div>
 
-    <table class="lottery-table">
-        <thead>
-            <tr>
-                <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
-                <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
-                <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
-                {% if column_widths|length > 3 %}
-                    <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
-                {% endif %}
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in rows %}
+        <table class="lottery-table">
+            <thead>
                 <tr>
-                    <td>{{ row.school }}</td>
-                    {% for cell in row.cells %}
-                        <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
-                    {% endfor %}
+                    <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
+                    <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                    <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                    {% if column_widths|length > 3 %}
+                        <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                    {% endif %}
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.school }}</td>
+                        {% for cell in row.cells %}
+                            <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-    <div class="instructions">
-        <b>Remember:</b>
-        <ul class="remember-list">
-            <li>School A: {{ table_instructions.A }}</li>
-            <li>School B: {{ table_instructions.B }}</li>
-            <li>School C: {{ table_instructions.C }}</li>
-        </ul>
+        <div class="instructions">
+            <b>Remember:</b>
+            <ul class="remember-list">
+                <li>School X: {{ table_instructions.X }}</li>
+                <li>School Y: {{ table_instructions.Y }}</li>
+                <li>School Z: {{ table_instructions.Z }}</li>
+            </ul>
+        </div>
     </div>
 
-    <div class="form-group">
-        <div class="instructions-subheading">Compare Schools A and B:</div>
-        {{ form.ab }}
-    </div>
-    <div class="form-group">
-        <div class="instructions-subheading">Compare Schools A and C:</div>
-        {{ form.ac }}
-    </div>
-    <div class="form-group">
-        <div class="instructions-subheading">Compare Schools B and C:</div>
-        {{ form.bc }}
+    <!-- Decision Section - Using the same styling as SubmitPreference -->
+    <div class="decision-card">
+        <div class="decision-title">Your Decisions</div>
+
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools X vs Y:</div>
+            {{ form.xy }}
+        </div>
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools X vs Z:</div>
+            {{ form.xz }}
+        </div>
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools Y vs Z:</div>
+            {{ form.yz }}
+        </div>
     </div>
 
     <div class="next-button">

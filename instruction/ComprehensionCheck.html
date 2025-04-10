@@ -15,7 +15,7 @@
     <p> Please answer all questions correctly to proceed. </p>
 
     <div class="form-group">
-        1. If your answer to the chosen question is "C is better than A", you will be paid based on:
+        1. If your answer to the chosen question is "Z is better than X", you will be paid based on:
         <div class="radio-select-option">
             {{ form.q1 }}
             {% if form.q1.errors %}
@@ -27,7 +27,7 @@
     </div>
 
     <div class="form-group">
-        2. If your answer to the chosen question is "Cannot compare A and B", you will be paid based on:
+        2. If your answer to the chosen question is "Cannot compare X and Y", you will be paid based on:
         <div class="radio-select-option">
             {{ form.q2 }}
             {% if form.q2.errors %}
@@ -54,24 +54,24 @@
             <th>8--10</th>
         </tr>
         <tr>
-            <td>School A</td>
+            <td>School X</td>
             <td>$18</td>
             <td colspan="2">$8</td>
         </tr>
         <tr>
-            <td>School B</td>
+            <td>School Y</td>
             <td colspan="2">$15</td>
             <td>$8</td>
         </tr>
         <tr>
-            <td>School C</td>
+            <td>School Z</td>
             <td colspan="3">$18 or $8</td>
 
         </tr>
     </table>
 
     <div class="form-group">
-        3. If your payoff is based on School B, a ball will be drawn from:
+        3. If your payoff is based on School Y, a ball will be drawn from:
         <div class="radio-select-option">
             {{ form.q3 }}
             {% if form.q3.errors %}
@@ -83,7 +83,7 @@
     </div>
 
     <div class="form-group">
-        4. If your payoff is based on School C, a ball will be drawn from:
+        4. If your payoff is based on School Z, a ball will be drawn from:
         <div class="radio-select-option">
             {{ form.q4 }}
             {% if form.q4.errors %}

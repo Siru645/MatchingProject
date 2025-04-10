@@ -13,7 +13,7 @@
 
 <div class="instructions-subheading">What You’ll Do</div>
     <p>
-        In each round, you'll see a table showing three schools (A, B, and C). Each school offers different chances to win money.
+        In each round, you'll see a table showing three schools (X, Y, and Z). Each school offers different chances to win money.
         You'll answer three simple questions comparing these schools.
     </p>
 
@@ -41,27 +41,29 @@
             <th>8--10</th>
         </tr>
         <tr>
-            <td>School A</td>
+            <td>School X</td>
             <td>$18</td>
             <td colspan="2">$8</td>
         </tr>
         <tr>
-            <td>School B</td>
+            <td>School Y</td>
             <td colspan="3">$18 or $8</td>
         </tr>
         <tr>
-            <td>School C</td>
+            <td>School Z</td>
             <td colspan="2">$15</td>
             <td>$8</td>
         </tr>
     </table>
 
-    <p> The school payoff table says that: </p>
-    <ul>
-        <li> School A: one ball will be drawn from the container containing 4 balls labeled $18 and 6 balls labeled $8 </li>
-        <li> School B: one ball will be drawn from the container containing some balls labeled $18 and some labeled $8 </li>
-        <li> School C: one ball will be drawn from the container containing 7 balls labeled $15 and 3 balls labeled $8 </li>
-    </ul>
+    <div class="instructions">
+        <b>The school payoff table says:</b>
+        <ul class="remember-list">
+            <li>School X: one ball will be drawn from the container containing 4 balls labeled $18 and 6 balls labeled $8 </li>
+            <li>School Y: one ball will be drawn from the container containing some balls labeled $18 and some labeled $8</li>
+            <li>School Z: one ball will be drawn from the container containing 7 balls labeled $15 and 3 balls labeled $8</li>
+        </ul>
+    </div>
 
 <div class="instructions-subheading">Your Task in Each Round</div>
 
@@ -78,11 +80,10 @@
     </p>
     <ul style="margin-top: -15px;">
         <li> If you chose "better than", you will be paid based on the school you selected as better.
-        For instance, if your answer is "C is better than A", you will be paid based on school C.</li>
-        <li> If you chose "cannot compare", you may pick another participant who has made a definitive
-        choice for this question and use their answer to determine your payment.
-        For example, suppose your answer to Q2 is "Cannot compare A and C", and participant 5, 12, and 16 have provided definitive answers,
-            one of their answers will be chosen to determine your payment.</li>
+        For instance, if your answer is "Z is better than X", you will be paid based on school Z.</li>
+        <li> If you chose 'cannot compare': At the end of the experiment,
+            you will be shown the choices of other participants who made definitive comparisons between these schools.
+            You will select one of their answers to determine your payment.</li>
     </ul>
 
 <div class="next-button">{{ next_button }}</div>

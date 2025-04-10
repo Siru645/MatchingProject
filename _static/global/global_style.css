@@ -29,6 +29,11 @@ margin-left: 30px; /* Adjust the value as needed for the indent */
 .instructions-subheading{
     color: #0d6dfb;
     font-weight:bold;
+    font-size: 1.2rem;
+}
+
+.questions-subheading{
+    font-weight:bold;
 }
 
 .form-group{
@@ -69,7 +74,7 @@ margin-left: 30px; /* Adjust the value as needed for the indent */
 }
 
 .answer-table {
-    width: 60%;
+    width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
     margin-bottom: 10px;
@@ -78,14 +83,25 @@ margin-left: 30px; /* Adjust the value as needed for the indent */
 .answer-table th {
     border: 1px solid #000;  /* Add borders to all cells */
     background-color: lightgray;
-    padding: 2px;
+    padding: 2px 4px;
     text-align: center;
 }
 
 .answer-table td {
     border: 1px solid #000;  /* Add borders to all cells */
-    padding: 2px;
+    padding: 2px 4px;
     text-align: center;
+}
+
+/* Style for highlighting the current student's column */
+.student-column-highlight {
+    color: #e67e22; /* Purple text color */
+    font-weight: bold;
+}
+
+/* Style for highlighting the current student's header */
+.student-header-highlight {
+    color: #e67e22; /* Purple text color */
 }
 
 .priority-table {
@@ -176,7 +192,7 @@ ul{
 
 /* Collapsible styles */
 .collapsible {
-    background-color: #f1f1f1;
+    background-color: #f0e6ff;
     color: #444;
     cursor: pointer;
     padding: 12px;
@@ -194,7 +210,7 @@ ul{
 }
 
 .collapsible:hover {
-    background-color: #e0e0e0;
+    background-color: #e1d2ff;
 }
 
 .collapsible:after {
@@ -250,12 +266,12 @@ ul{
 
 .student-role {
     font-weight: bold;
-    color: #ff0000;
+    color: #e67e22;
 }
 
 .assigned-school {
     font-weight: bold;
-    color: #28a745;
+    color: #8e44ad;
 }
 
 .matching-summary {
@@ -284,6 +300,43 @@ ul{
     background-color: #e6f7ff;
     font-weight: bold;
 }
+ /* Additional styles to make the decision container more salient */
+ .decision-card {
+    border: 2px solid #28a745;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    background-color: #f8fff9;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+ }
+
+ .decision-title {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #28a745;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #d4edda;
+ }
+
+.school-priority-container {
+    padding: 1em;
+    background-color: #f8f8f8;
+    border-radius: 12px;
+    margin-top: 1em;
+}
+
+.school-priority-row {
+    margin-bottom: 0.5em;
+}
+
+.priority-sequence {
+    margin-left: 0.5em;
+    font-weight: 500;
+    color: #333;
+}
 
 /* Dynamic order lists */
 .decision-container {
@@ -300,6 +353,18 @@ ul{
     box-sizing: border-box;
 }
 
+ .form-group {
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: white;
+    border-radius: 5px;
+    border: 1px solid #e9ecef;
+ }
+
+ .form-group .instructions-subheading {
+    margin-bottom: 10px;
+ }
+
 .preference-lists-container {
     margin-top: 10px;
     width: 50%;
@@ -310,36 +375,52 @@ ul{
 }
 
 .preference-list {
-    margin-bottom: 10px;
-    padding: 4px 10px;
-    background-color: #f8f9fa;
-    border-radius: 4px;
-    display: block;
-    cursor: pointer;
-    width: auto;
-    border: 1px solid #ddd;
+    /* More salient background color */
+    background-color: #e8f4ff; /* Light blue background */
+    border: 1px solid #b8daff; /* Blue border */
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    font-weight: 500;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
 }
 
 .preference-list:hover {
-    background-color: #e9ecef;
+    background-color: #d1e7ff; /* Slightly darker on hover */
+    cursor: pointer;
+}
+
+.previous-answers-notice {
+    background-color: #fff8e6;
+    border-left: 4px solid #ffc107;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.notice-text {
+    margin: 0;
+    color: #664d03;
+    font-weight: 500;
 }
 
 .cyclical-note {
-    font-style: italic;
-    color: #666;
+    font-style: normal;
+    color: white;
+    background-color: #e74c3c;
     margin-top: 5px;
+    border: 2px solid #c0392b;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
 .preference-lists-heading {
     font-weight: bold;
+    margin-top: 10px;
     margin-bottom: 10px;
-    color: #000;
 }
 
-.rotate-list-message {
-    color: #666;
-    font-style: italic;
-}
 
 .payment-box {
     background-color: #f8f9fa;

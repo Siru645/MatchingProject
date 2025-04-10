@@ -28,7 +28,7 @@
 
             <p>Your payment is based on {{ app_display }} Round {{ round_number }} - {{ comparison_display }}.</p>
 
-            <p>You will be paid according to School {{ payment_choice }}: {{ payment_description }}.</p>
+            <p>You will be paid according to School {{ payment_choice }}: <strong>{{ payment_description }}.</strong></p>
 
             {% if not is_provisional %}
                 <p><strong>Lottery Result:</strong> {{ lottery_result_details }}</p>

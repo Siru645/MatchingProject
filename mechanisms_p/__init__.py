@@ -2,46 +2,49 @@
 from otree.api import *
 import random
 from preference.tables import TABLES
+
 doc = """
-mechanisms for pairwise comparison submission
+mechanisms for pairwise comparison submission with multiple lists
 """
+
 
 class C(BaseConstants):
     NAME_IN_URL = 'mechanisms_p'
     PLAYERS_PER_GROUP = 3
-    NUM_ROUNDS = 20  # Simplified to 4 rounds
+    NUM_ROUNDS = 6
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'get $15'
         },
         'Table3': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'C': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
+            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         }
     }
+
 
 def creating_session(self):
     # Group players by type
@@ -80,15 +83,10 @@ def creating_session(self):
     # Set the new group matrix
     self.set_group_matrix(group_matrix)
 
-    # Add shuffling of initial school order for each player in each round
+    # Assign student role in each round
     for p in self.get_players():
-        # Randomly shuffle schools for initial ordering
-        schools = ['A', 'B', 'C']
-        random.shuffle(schools)
-        p.initial_school_order = ','.join(schools)
-
         # Assign student role based on type and round
-        if self.round_number <= C.NUM_ROUNDS*0.5:
+        if self.round_number <= C.NUM_ROUNDS * 0.5:
             # First two rounds
             if p.participant_type == 1:
                 p.student_role = 'a'
@@ -139,9 +137,9 @@ def run_matching_mechanism(players, mechanism, treatment):
 
     # Step 2: Prepare school preferences (fixed for all  mechanisms)
     SchPrefs = {
-        'A': ['a', 'c', 'b'],
-        'B': ['b', 'a', 'c'],
-        'C': ['c', 'b', 'a']
+        'X': ['a', 'c', 'b'],
+        'Y': ['b', 'a', 'c'],
+        'Z': ['c', 'b', 'a']
     }
 
     # Step 3: Generate all possible combinations of preference lists
@@ -209,13 +207,19 @@ def run_matching_mechanism(players, mechanism, treatment):
         return default_matching
 
     # Step 5: Select the final matching based on the treatment
-    final_matching = select_final_matching(all_matchings, treatment, student_pref_lists)
+    final_matching_data = select_final_matching(all_matchings, treatment, student_pref_lists)
+    final_matching = final_matching_data['matching']
+    selected_preferences = final_matching_data['preferences']
+
     print(f"Final matching selected: {final_matching}")
+    print(f"Selected preferences: {selected_preferences}")
 
     # Step 6: Assign results to players
     for player in players:
         player.assigned_school = final_matching.get(player.student_role, "No match")
-        print(f"Assigned {player.student_role} to {player.assigned_school}")
+        player.selected_preference_list = selected_preferences.get(player.student_role, "")
+        print(
+            f"Assigned {player.student_role} to {player.assigned_school} with preference list {player.selected_preference_list}")
 
     return final_matching
 
@@ -230,7 +234,7 @@ def select_final_matching(all_matchings, treatment, student_pref_lists):
         student_pref_lists: Dictionary mapping students to their preference lists
 
     Returns:
-        Dictionary mapping students to their assigned schools
+        Dictionary with matching and preferences used
     """
     if treatment == 'DA_P':
         return select_DA_matching(all_matchings, student_pref_lists)
@@ -239,8 +243,11 @@ def select_final_matching(all_matchings, treatment, student_pref_lists):
         return select_TTC_matching(all_matchings, student_pref_lists)
 
     else:
-        # Default: return the first matching
-        return all_matchings[0]['matching']
+        # Default: return the first matching with its preferences
+        return {
+            'matching': all_matchings[0]['matching'],
+            'preferences': all_matchings[0]['preferences']
+        }
 
 
 def select_DA_matching(all_matchings, student_pref_lists):
@@ -254,12 +261,12 @@ def select_DA_matching(all_matchings, student_pref_lists):
         student_pref_lists: Dictionary mapping students to their multiple preference lists
 
     Returns:
-        Dictionary mapping students to their assigned schools
+        Dictionary with matching and preferences used
     """
     import random
 
     if not all_matchings:
-        return {}  # Return empty dictionary if no matchings are available
+        return {'matching': {}, 'preferences': {}}  # Return empty dictionaries if no matchings are available
 
     # Track the matchings with the minimum number of students who want to swap
     min_swap_count = float('inf')
@@ -267,19 +274,20 @@ def select_DA_matching(all_matchings, student_pref_lists):
 
     for matching_data in all_matchings:
         matching = matching_data['matching']
+        preferences = matching_data['preferences']
 
         # Count how many students would like to swap in this matching
         # Consider ALL preference lists, not just the one used in this matching
         swap_count = count_students_willing_to_swap(matching, student_pref_lists)
 
         # Print for debugging
-        print(f"Matching: {matching}, Swap count: {swap_count}")
+        print(f"Matching: {matching}, Preferences: {preferences}, Swap count: {swap_count}")
 
         if swap_count < min_swap_count:
             min_swap_count = swap_count
-            best_matchings = [matching]
+            best_matchings = [{'matching': matching, 'preferences': preferences}]
         elif swap_count == min_swap_count:
-            best_matchings.append(matching)
+            best_matchings.append({'matching': matching, 'preferences': preferences})
 
     print(f"Minimum swap count: {min_swap_count}")
     print(f"Found {len(best_matchings)} matchings with minimum swap count")
@@ -435,18 +443,18 @@ def select_TTC_matching(all_matchings, student_pref_lists):
         student_pref_lists: Dictionary mapping students to their preference lists
 
     Returns:
-        Dictionary mapping students to their assigned schools
+        Dictionary with matching and preferences used
     """
     import random
 
     if not all_matchings:
-        return {}  # Return empty dictionary if no matchings are available
+        return {'matching': {}, 'preferences': {}}  # Return empty dictionaries if no matchings are available
 
     # School preferences (fixed for all mechanisms)
     SchPrefs = {
-        'A': ['a', 'c', 'b'],
-        'B': ['b', 'a', 'c'],
-        'C': ['c', 'b', 'a']
+        'X': ['a', 'c', 'b'],
+        'Y': ['b', 'a', 'c'],
+        'Z': ['c', 'b', 'a']
     }
 
     # Track the matchings with the minimum number of students in blocking pairs
@@ -455,13 +463,14 @@ def select_TTC_matching(all_matchings, student_pref_lists):
 
     for matching_data in all_matchings:
         matching = matching_data['matching']
+        preferences = matching_data['preferences']
 
         # Count students and schools involved in blocking pairs for this matching
         blocking_students, blocking_schools = count_blocking_pairs(matching, student_pref_lists, SchPrefs)
 
         # Print for debugging
         print(
-            f"Matching: {matching}, Students in blocking pairs: {len(blocking_students)}, Schools in blocking pairs: {len(blocking_schools)}")
+            f"Matching: {matching}, Preferences: {preferences}, Students in blocking pairs: {len(blocking_students)}, Schools in blocking pairs: {len(blocking_schools)}")
 
         # Store the counts in the matching data for future reference
         matching_data['blocking_students_count'] = len(blocking_students)
@@ -471,25 +480,21 @@ def select_TTC_matching(all_matchings, student_pref_lists):
 
         if len(blocking_students) < min_blocking_count:
             min_blocking_count = len(blocking_students)
-            best_matchings = [matching_data]
+            best_matchings = [{'matching': matching, 'preferences': preferences}]
         elif len(blocking_students) == min_blocking_count:
-            best_matchings.append(matching_data)
+            best_matchings.append({'matching': matching, 'preferences': preferences})
 
     print(f"Minimum blocking students count: {min_blocking_count}")
     print(f"Found {len(best_matchings)} matchings with minimum blocking students")
 
     # Randomly choose one of the best matchings
     chosen_matching_data = random.choice(best_matchings)
-    chosen_matching = chosen_matching_data['matching']
 
     # Report additional data about the chosen matching
-    print(f"Randomly selected matching: {chosen_matching}")
-    print(
-        f"Blocking students ({len(chosen_matching_data['blocking_students'])}): {chosen_matching_data['blocking_students']}")
-    print(
-        f"Blocking schools ({len(chosen_matching_data['blocking_schools'])}): {chosen_matching_data['blocking_schools']}")
+    print(f"Randomly selected matching: {chosen_matching_data['matching']}")
+    print(f"Selected preferences: {chosen_matching_data['preferences']}")
 
-    return chosen_matching
+    return chosen_matching_data
 
 
 def count_blocking_pairs(matching, student_pref_lists, SchPrefs):
@@ -580,16 +585,16 @@ class Player(BasePlayer):
     assigned_school = models.StringField()
     # Store the preference list(s) shown on the page
     preference_lists = models.StringField()
-    # Store the initial random order of schools
-    initial_school_order = models.StringField()
+    # Store the preference list used in the final matching
+    selected_preference_list = models.StringField()
 
     # Define fields to store answers
-    ab = models.StringField(choices=['A is better than B', 'B is better than A', 'Cannot compare A and B'],
-                                   widget=widgets.RadioSelect, initial='A is better than B')
-    ac = models.StringField(choices=['A is better than C', 'C is better than A', 'Cannot compare A and C'],
-                                   widget=widgets.RadioSelect, initial='A is better than C')
-    bc = models.StringField(choices=['B is better than C', 'C is better than B', 'Cannot compare B and C'],
-                                   widget=widgets.RadioSelect,  initial='Cannot compare B and C')
+    xy = models.StringField(choices=['X is better', 'Y is better', 'Cannot compare the two'],
+                            widget=widgets.RadioSelect)
+    xz = models.StringField(choices=['X is better', 'Z is better', 'Cannot compare the two'],
+                            widget=widgets.RadioSelect)
+    yz = models.StringField(choices=['Y is better', 'Z is better', 'Cannot compare the two'],
+                            widget=widgets.RadioSelect)
 
     # Add field for irrationality indicator
     irrational_indicator = models.IntegerField(initial=0)  # 0=rational, 1=cyclical, 2=intransitive
@@ -597,21 +602,21 @@ class Player(BasePlayer):
     def check_rationality(self):
         # Define cyclical patterns
         cyclical_patterns = [
-            ('A is better than B', 'C is better than A', 'B is better than C'),  # Case 4
-            ('B is better than A', 'A is better than C', 'C is better than B'),  # Case 11
+            ('X is better', 'Z is better', 'Y is better'),  # Case 4
+            ('Y is better', 'X is better', 'Z is better'),  # Case 11
         ]
 
         # Define intransitive patterns
         intransitive_patterns = [
-            ('A is better than B', 'C is better than A', 'Cannot compare B and C'),  # Case 6
-            ('A is better than B', 'Cannot compare A and C', 'B is better than C'),  # Case 7
-            ('B is better than A', 'A is better than C', 'Cannot compare B and C'),  # Case 12
-            ('B is better than A', 'Cannot compare A and C', 'C is better than B'),  # Case 17
-            ('Cannot compare A and B', 'A is better than C', 'C is better than B'),  # Case 20
-            ('Cannot compare A and B', 'C is better than A', 'B is better than C'),  # Case 22
+            ('X is better', 'Z is better', 'Cannot compare the two'),  # Case 6
+            ('X is better', 'Cannot compare the two', 'Y is better'),  # Case 7
+            ('Y is better', 'X is better', 'Cannot compare the two'),  # Case 12
+            ('Y is better', 'Cannot compare the two', 'Z is better'),  # Case 17
+            ('Cannot compare the two', 'X is better', 'Z is better'),  # Case 20
+            ('Cannot compare the two', 'Z is better', 'Y is better'),  # Case 22
         ]
 
-        current_pattern = (self.ab, self.ac, self.bc)
+        current_pattern = (self.xy, self.xz, self.yz)
 
         if current_pattern in cyclical_patterns:
             self.irrational_indicator = 1
@@ -640,41 +645,72 @@ class Player(BasePlayer):
             else:  # type 3
                 return 'Table6'
 
-    def get_other_students_roles(self):
-        """Returns roles of other students in group"""
-        all_roles = ['a', 'b', 'c']
-        all_roles.remove(self.student_role)
-        return all_roles
-
     def get_preference_round(self):
         """Returns which preference round to show data from"""
-        return 1 if self.round_number <= 2 else 2
+        return 1 if self.round_number <= C.NUM_ROUNDS * 0.5 else 2
 
-    def get_other_students_answers(self):
-        """Get other students' answers from preference app"""
+    def get_all_students_answers(self):
+        """Returns answers for all students in the group"""
         group = self.group
-        other_players = [p for p in group.get_players() if p.id_in_group != self.id_in_group]
+        all_players = group.get_players()
         preference_round = self.get_preference_round()
 
-        answers = {}
-        for p in other_players:
-            # Retrieve the player's data from the preference app
-            # Assuming the preference app's player model has fields ab, ac, and bc
-            pref_app_player = p.participant.vars.get(f'preference_{preference_round}')
-            if pref_app_player:
-                answers[p.student_role] = {
-                    'ab': pref_app_player.get('ab', 'No answer'),
-                    'ac': pref_app_player.get('ac', 'No answer'),
-                    'bc': pref_app_player.get('bc', 'No answer')
-                }
-            else:
-                answers[p.student_role] = {
-                    'ab': 'No answer',
-                    'ac': 'No answer',
-                    'bc': 'No answer'
-                }
+        # Dictionary to store answers for all roles
+        answers = {
+            'a': {'xy': 'No data', 'xz': 'No data', 'yz': 'No data'},
+            'b': {'xy': 'No data', 'xz': 'No data', 'yz': 'No data'},
+            'c': {'xy': 'No data', 'xz': 'No data', 'yz': 'No data'}
+        }
 
+        # Fill in available data from all players
+        for p in all_players:
+            # Get the player's role
+            role = p.student_role
+            # Retrieve the player's data from the preference app
+            pref_data = p.participant.vars.get(f'preference_{preference_round}')
+
+            if pref_data:
+                # Update the existing dictionary entries rather than replacing the whole dictionary
+                answers[role]['xy'] = pref_data.get('xy', 'No data')
+                answers[role]['xz'] = pref_data.get('xz', 'No data')
+                answers[role]['yz'] = pref_data.get('yz', 'No data')
         return answers
+
+    def should_inherit_from_previous_round(self):
+        """
+        Determines if current round should inherit answers from previous round.
+
+        Pattern:
+        - Round 1: First round - no inheritance (fresh start)
+        - Rounds 2-10: Inherit from previous round
+        - Round 11: New fresh start - no inheritance
+        - Rounds 12-20: Inherit from previous round
+
+        Only rounds 1 and 11 start fresh. All other rounds inherit from previous.
+        """
+        # First round can't inherit
+        if self.round_number == 1:
+            return False
+
+        # Round 11 also starts fresh (no inheritance)
+        if self.round_number == 11:
+            return False
+
+        # All other rounds should inherit from the previous round
+        return True
+
+    def get_previous_round_answers(self):
+        """Gets previous round answers if they exist"""
+        if self.round_number > 1:
+            previous_player = self.in_round(self.round_number - 1)
+            if previous_player.xy and previous_player.xz and previous_player.yz:
+                return {
+                    'xy': previous_player.xy,
+                    'xz': previous_player.xz,
+                    'yz': previous_player.yz,
+                    'preference_lists': previous_player.preference_lists
+                }
+        return None
 
 
 class Introduction(Page):
@@ -682,20 +718,45 @@ class Introduction(Page):
     def is_displayed(player: Player):
         return player.round_number == 1
 
-class Introduction2(Page):
-    @staticmethod
-    def is_displayed(player: Player):
-        return player.round_number == 1
 
 class SubmitPreference(Page):
     form_model = 'player'
-    form_fields = ['ab', 'ac', 'bc', 'preference_lists']
+    form_fields = ['xy', 'xz', 'yz', 'preference_lists']
+
+    @staticmethod
+    def get_form_fields(player):
+        # Always return all fields
+        return ['xy', 'xz', 'yz', 'preference_lists']
+
+    @staticmethod
+    def get_initial_values(player):
+        """Pre-fill the form with values from the previous round if needed"""
+        if not player.should_inherit_from_previous_round():
+            return {}
+
+        previous_answers = player.get_previous_round_answers()
+        if not previous_answers:
+            return {}
+
+        return {
+            'xy': previous_answers['xy'],
+            'xz': previous_answers['xz'],
+            'yz': previous_answers['yz'],
+            'preference_lists': previous_answers['preference_lists']
+        }
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
         # Check rationality after answers are submitted
         player.check_rationality()
 
+        # Store the answers in participant.vars for easy access
+        player.participant.vars[f'mechanisms_p_answers_round{player.round_number}'] = {
+            'xy': player.xy,
+            'xz': player.xz,
+            'yz': player.yz,
+            'preference_lists': player.preference_lists
+        }
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -703,21 +764,12 @@ class SubmitPreference(Page):
         table_data = TABLES[table_name]
         preference_round = player.get_preference_round()
 
-        # Get other students' answers
-        other_students_answers = player.get_other_students_answers()
-        other_student_roles = player.get_other_students_roles()
+        # Get answers from all students
+        all_students_answers = player.get_all_students_answers()
 
-        # Create a simplified data structure for the template
-        answer_data = {
-            'role1': other_student_roles[0],
-            'role2': other_student_roles[1],
-            'ab1': other_students_answers.get(other_student_roles[0], {}).get('ab', 'No data'),
-            'ac1': other_students_answers.get(other_student_roles[0], {}).get('ac', 'No data'),
-            'bc1': other_students_answers.get(other_student_roles[0], {}).get('bc', 'No data'),
-            'ab2': other_students_answers.get(other_student_roles[1], {}).get('ab', 'No data'),
-            'ac2': other_students_answers.get(other_student_roles[1], {}).get('ac', 'No data'),
-            'bc2': other_students_answers.get(other_student_roles[1], {}).get('bc', 'No data'),
-        }
+        # Check if we should inherit from previous round
+        inherit_from_previous = player.should_inherit_from_previous_round()
+        previous_answers = player.get_previous_round_answers() if inherit_from_previous else None
 
         return {
             'priority_table': TABLES['Priority_table'],
@@ -730,8 +782,10 @@ class SubmitPreference(Page):
             'page_title': f'Part 2 Round {player.round_number}',
             'student_role': player.student_role,
             'preference_round': preference_round,
-            'other_student_roles': other_student_roles,
-            'answer_data': answer_data
+            'answer_data': all_students_answers,
+            'inherit_from_previous': inherit_from_previous,
+            'previous_round': player.round_number - 1 if inherit_from_previous else None,
+            'previous_answers': previous_answers
         }
 
 
@@ -776,22 +830,24 @@ class WaitForGroupMembers(WaitPage):
             default_matching = {player.student_role: 'No match' for player in players}
             for player in players:
                 player.assigned_school = default_matching.get(player.student_role, "No match")
+                player.selected_preference_list = ""
             matching_result = default_matching
 
         # Store the assigned school in participant vars for each player
         for player in players:
             # Store a direct reference for easier access
             player.participant.vars[f'mechanisms_round{player.round_number}'] = {
-                'assigned_school': player.assigned_school
+                'assigned_school': player.assigned_school,
+                'selected_preference_list': player.selected_preference_list
             }
-            print(f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}")
+            print(
+                f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}, selected={player.selected_preference_list}")
         return matching_result
 
 
 class Results(Page):
     @staticmethod
     def vars_for_template(player: Player):
-
         # Get all players in the group
         group_players = player.group.get_players()
 
@@ -802,10 +858,35 @@ class Results(Page):
             player_table_name = p.get_table_name()
             player_table_instructions = C.TABLE_INSTRUCTIONS[player_table_name]
 
+            # Pre-process the preference list into a list of schools
+            selected_preferences_list = []
+            if p.selected_preference_list:
+                selected_preferences_list = [school.strip() for school in p.selected_preference_list.split(',')]
+
+            # Create a pre-formatted HTML string with dashes between schools but not after the last one
+            formatted_preferences = []
+            for i, school in enumerate(selected_preferences_list):
+                # Apply highlighting class if this is the assigned school
+                if school == p.assigned_school:
+                    formatted_school = f'<span class="school-preference highlighted-school">{school}</span>'
+                else:
+                    formatted_school = f'<span class="school-preference">{school}</span>'
+
+                formatted_preferences.append(formatted_school)
+
+                # Add a dash if it's not the last school
+                if i < len(selected_preferences_list) - 1:
+                    formatted_preferences.append('<span class="connector">-</span>')
+
+            formatted_preferences_html = ''.join(formatted_preferences)
+
             player_info = {
                 'id': p.id_in_group,
                 'student_role': p.student_role,
                 'assigned_school': p.assigned_school,
+                'selected_preference_list': p.selected_preference_list,
+                'selected_preferences_array': selected_preferences_list,
+                'formatted_preferences_html': formatted_preferences_html,
                 'is_you': p.id_in_group == player.id_in_group,
                 'school_details': player_table_instructions[p.assigned_school],
                 'table_name': player_table_name
@@ -820,6 +901,7 @@ class Results(Page):
         # Create a dictionary for the template
         return {
             'assigned_school': player.assigned_school,
+            'selected_preference_list': player.selected_preference_list,
             'round_number': player.round_number,
             'student_role': player.student_role,
             'your_school_details': your_school_details,
@@ -827,22 +909,43 @@ class Results(Page):
             'table_name': your_table_name
         }
 
+
 class WaitPage1(WaitPage):
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+
+class FirstReminder(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 1
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        return {
+            'student_role': player.student_role
+        }
+
+
 class MidReminder(Page):
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS*0.5
+        return player.round_number == C.NUM_ROUNDS * 0.5 + 1
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        return {
+            'student_role': player.student_role
+        }
+
 
 page_sequence = [
     Introduction,
-    Introduction2,
+    FirstReminder,
+    MidReminder,
     SubmitPreference,
     WaitForGroupMembers,
     Results,
-    MidReminder,
     WaitPage1
 ]

@@ -1,3 +1,4 @@
+# survey_payment.py
 from otree.api import *
 import random
 from preference.tables import TABLES
@@ -10,38 +11,40 @@ This is the final app for payment calculation and post-task survey
 class C(BaseConstants):
     NAME_IN_URL = 'survey_payment'
     PLAYERS_PER_GROUP = None
+    P1ROUNDS = 2
+    P2ROUNDS = 6
     NUM_ROUNDS = 1
-    ADMIN_PASSWORD = '2025'
+    ADMIN_PASSWORD = '2025.2025'
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         },
         'Table2': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'get $15'
         },
         'Table3': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table4': {
-            'A': 'get $15',
-            'B': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'C': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'get $15',
+            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
+            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
         },
         'Table5': {
-            'A': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'B': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'C': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
         },
         'Table6': {
-            'A': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'B': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'C': 'get $15'
+            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
+            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
+            'Z': 'get $15'
         }
     }
 
@@ -58,13 +61,13 @@ def creating_session(subsession):
     for player in subsession.get_players():
         for pref_round in range(1, 3):
             if f'preference_{pref_round}' not in player.participant.vars:
-                player.participant.vars[f'preference_{pref_round}'] = {'ab': '', 'ac': '', 'bc': ''}
-        for mech_round in range(1, 5):
+                player.participant.vars[f'preference_{pref_round}'] = {'xy': '', 'xz': '', 'yz': ''}
+        for mech_round in range(1, C.P2ROUNDS+1):
             if f'mechanisms_round{mech_round}' not in player.participant.vars:
                 if 'mechanisms_data' in player.participant.vars and mech_round in player.participant.vars[
                     'mechanisms_data']:
                     player.participant.vars[f'mechanisms_round{mech_round}'] = \
-                    player.participant.vars['mechanisms_data'][mech_round]
+                        player.participant.vars['mechanisms_data'][mech_round]
                 else:
                     player.participant.vars[f'mechanisms_round{mech_round}'] = {'assigned_school': None}
 
@@ -165,31 +168,41 @@ class Player(BasePlayer):
     risky_lottery73_result = models.CurrencyField(choices=[cu(8), cu(15)],
                                                   label="Result of draw from the container with 7 balls $15, 3 balls $8:",
                                                   widget=widgets.RadioSelectHorizontal)
-    understanding = models.IntegerField(label="On a scale from 1-7, how well did you understand the tasks?",
-                                        choices=[1, 2, 3, 4, 5, 6, 7], widget=widgets.RadioSelectHorizontal)
     payment_app = models.StringField()
     payment_round = models.IntegerField()
     payment_comparison = models.StringField()
     payment_choice = models.StringField()
     payment_description = models.StringField()
     payment_amount = models.CurrencyField()
-    total_payment = models.CurrencyField() # To store payment_amount + participation_fee
+    total_payment = models.CurrencyField()  # To store payment_amount + participation_fee
     payment_calculation_method = models.StringField()
     payment_source_participant = models.StringField()
+
+    proportion_choice = models.StringField(
+        choices=[
+            ('X', 'School X'),
+            ('Y', 'School Y'),
+            ('Z', 'School Z')
+        ],
+        label="Based on the proportions above, which school would you like to choose for payment?",
+        widget=widgets.RadioSelect,
+    )
 
     def set_payment_choice(self):
         if not self.participant.vars.get('payment_set', False):
             app_choices = ['preference', 'mechanisms']
             self.payment_app = random.choice(app_choices)
+            self.participant.vars['payment_app'] = self.payment_app
+
             if self.payment_app == 'preference':
-                self.payment_round = random.randint(1, 2)
+                self.payment_round = random.randint(1, C.P1ROUNDS)
                 pref_answers = self.participant.vars.get(f'preference_{self.payment_round}', {})
-                comparison_choices = ['ab', 'ac', 'bc']
+                comparison_choices = ['xy', 'xz', 'yz']
                 self.payment_comparison = random.choice(comparison_choices)
                 chosen_answer = pref_answers.get(self.payment_comparison, '')
                 self.process_preference_payment(chosen_answer)
             else:
-                self.payment_round = random.randint(1, 4)
+                self.payment_round = random.randint(1, C.P2ROUNDS)
                 mech_round_data = self.participant.vars.get(f'mechanisms_round{self.payment_round}', {})
                 assigned_school = mech_round_data.get('assigned_school', '')
                 if not assigned_school and 'mechanisms_data' in self.participant.vars:
@@ -201,60 +214,140 @@ class Player(BasePlayer):
                     self.payment_calculation_method = 'direct'
                     self.payment_source_participant = str(self.participant.id)
                 else:
-                    self.payment_choice = random.choice(['A', 'B', 'C'])
+                    self.payment_choice = random.choice(['X', 'Y', 'Z'])
                     self.payment_calculation_method = 'random_fallback'
                 self.set_payment_description()
+            self.participant.vars['payment_choice'] = self.payment_choice
             self.participant.vars['payment_set'] = True
 
     def process_preference_payment(self, chosen_answer):
-        comparison_map = {'ab': ['A', 'B'], 'ac': ['A', 'C'], 'bc': ['B', 'C']}
-        schools = comparison_map.get(self.payment_comparison, ['A', 'B'])
-        if "Cannot compare" in chosen_answer:
-            self.borrow_definitive_answer(schools)
+        comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
+        schools = comparison_map.get(self.payment_comparison, ['X', 'Y'])
+
+        # Handle simplified answers format
+        if chosen_answer == "Cannot compare the two":
+            # For "Cannot compare the two", we'll defer the choice to the ProportionChoice page
+            # So we temporarily set a default choice that will be updated later
+            self.payment_choice = schools[0]  # Temporarily set first school
+            self.payment_calculation_method = 'pending_proportion'
+            self.payment_source_participant = str(self.participant.id)
         else:
             self.payment_calculation_method = 'direct'
             self.payment_source_participant = str(self.participant.id)
-            if f"{schools[0]} is better than {schools[1]}" in chosen_answer:
-                self.payment_choice = schools[0]
-            elif f"{schools[1]} is better than {schools[0]}" in chosen_answer:
-                self.payment_choice = schools[1]
+
+            # With simplified answers like "X is better", we need to check which school is preferred
+            first_school = schools[0]
+            second_school = schools[1]
+
+            if chosen_answer == f"{first_school} is better":
+                self.payment_choice = first_school
+            elif chosen_answer == f"{second_school} is better":
+                self.payment_choice = second_school
             else:
                 self.payment_choice = random.choice(schools)
                 self.payment_calculation_method = 'random_fallback'
-            self.set_payment_description()
 
-    def borrow_definitive_answer(self, schools):
-        participant_type = self.participant.vars.get('type')
-        same_type_participants = [p for p in self.session.get_participants() if
-                                  p.vars.get('type') == participant_type and p.id != self.participant.id]
-        borrowed_answer = self.find_definitive_answer(same_type_participants, schools)
-        if not borrowed_answer:
-            other_participants = [p for p in self.session.get_participants() if
-                                  p.id != self.participant.id and p not in same_type_participants]
-            borrowed_answer = self.find_definitive_answer(other_participants, schools)
-        if not borrowed_answer:
-            self.payment_choice = random.choice(schools)
-            self.payment_calculation_method = 'random'
-            self.payment_source_participant = 'none'
         self.set_payment_description()
 
-    def find_definitive_answer(self, participants, schools):
-        comparison = self.payment_comparison
-        round_num = self.payment_round
-        for p in participants:
-            pref_data = p.vars.get(f'preference_{round_num}', {})
-            answer = pref_data.get(comparison, '')
-            if f"{schools[0]} is better than {schools[1]}" in answer:
-                self.payment_choice = schools[0]
-                self.payment_calculation_method = 'borrowed'
-                self.payment_source_participant = str(p.id)
-                return True
-            elif f"{schools[1]} is better than {schools[0]}" in answer:
-                self.payment_choice = schools[1]
-                self.payment_calculation_method = 'borrowed'
-                self.payment_source_participant = str(p.id)
-                return True
-        return False
+    def calculate_lottery_proportions(self, first_lottery, second_lottery):
+        """
+        Calculate the proportions of participants who preferred each lottery
+        based on answers from all Part 1 rounds.
+        """
+        # Initialize counters
+        first_preferred = 0
+        second_preferred = 0
+
+        # Get all participants
+        all_participants = self.session.get_participants()
+
+        # Map each lottery description to a lottery type
+        lottery_map = {
+            'one ball will be drawn from the container with some balls labeled $18 and some labeled $8': 'L0',
+            'get $15': 'L1',
+            'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8': 'L2',
+            'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8': 'L3'
+        }
+
+        first_lottery_type = lottery_map.get(first_lottery, '')
+        second_lottery_type = lottery_map.get(second_lottery, '')
+
+        if not first_lottery_type or not second_lottery_type:
+            return {'first_proportion': 50, 'second_proportion': 50, 'total_definitive': 0}
+
+        # Iterate through all participants and both rounds
+        for p in all_participants:
+            for round_num in range(1, 3):  # Both rounds in Part 1
+                participant_type = p.vars.get('type')
+
+                # Determine which table was used
+                if round_num == 1:
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                else:
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+
+                # Get preferences for this round
+                pref_data = p.vars.get(f'preference_{round_num}', {})
+
+                # We need to check all comparisons (xy, xz, yz) for relevant lottery comparisons
+                for comparison, schools in {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}.items():
+                    first_school_in_comparison = schools[0]
+                    second_school_in_comparison = schools[1]
+
+                    # Get the lottery types for these schools
+                    comparison_first_lottery = C.TABLE_INSTRUCTIONS[table_name].get(first_school_in_comparison, '')
+                    comparison_second_lottery = C.TABLE_INSTRUCTIONS[table_name].get(second_school_in_comparison, '')
+
+                    comparison_first_lottery_type = lottery_map.get(comparison_first_lottery, '')
+                    comparison_second_lottery_type = lottery_map.get(comparison_second_lottery, '')
+
+                    # Check if this comparison involves our target lotteries
+                    lottery_match = False
+
+                    # Case 1: Direct match
+                    if (comparison_first_lottery_type == first_lottery_type and
+                            comparison_second_lottery_type == second_lottery_type):
+                        lottery_match = True
+                        flip_result = False
+
+                    # Case 2: Reversed match
+                    elif (comparison_first_lottery_type == second_lottery_type and
+                          comparison_second_lottery_type == first_lottery_type):
+                        lottery_match = True
+                        flip_result = True
+
+                    if lottery_match:
+                        # Get the participant's answer for this comparison
+                        answer = pref_data.get(comparison, '')
+
+                        if flip_result:
+                            # Need to flip the result since lotteries are reversed
+                            if answer == f"{first_school_in_comparison} is better":
+                                second_preferred += 1
+                            elif answer == f"{second_school_in_comparison} is better":
+                                first_preferred += 1
+                        else:
+                            # Direct interpretation
+                            if answer == f"{first_school_in_comparison} is better":
+                                first_preferred += 1
+                            elif answer == f"{second_school_in_comparison} is better":
+                                second_preferred += 1
+
+        # Calculate proportions
+        total_definitive = first_preferred + second_preferred
+
+        if total_definitive == 0:
+            first_proportion = 50
+            second_proportion = 50
+        else:
+            first_proportion = round((first_preferred / total_definitive) * 100)
+            second_proportion = 100 - first_proportion
+
+        return {
+            'first_proportion': first_proportion,
+            'second_proportion': second_proportion,
+            'total_definitive': total_definitive
+        }
 
     def set_payment_description(self):
         participant_type = self.participant.vars.get('type')
@@ -264,7 +357,7 @@ class Player(BasePlayer):
             else:
                 table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
         else:
-            if self.payment_round <= 2:
+            if self.payment_round <= C.P2ROUNDS * 0.5:
                 table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
             else:
                 table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
@@ -294,27 +387,40 @@ class Player(BasePlayer):
 
     def get_payment_table_data(self):
         participant_type = self.participant.vars.get('type') if self.participant else 3
-        if not self.payment_app:
-            self.payment_app = 'mechanisms'
-            self.payment_round = 1
-            self.payment_choice = 'C'
-            self.set_payment_description()
+
+        # If payment_app is None, check if payment has been set in participant vars
+        if self.field_maybe_none('payment_app') is None:
+            # First try to get values from participant vars if payment has been set
+            if self.participant.vars.get('payment_set', False):
+                # Get these from participant vars instead of setting defaults
+                self.payment_app = self.participant.vars.get('payment_app', 'mechanisms')
+                self.payment_round = self.participant.vars.get('payment_round', 1)
+                self.payment_choice = self.participant.vars.get('payment_choice', 'Z')
+                # Only set description after retrieving existing values
+                self.set_payment_description()
+            else:
+                # If payment hasn't been set yet, call set_payment_choice
+                self.set_payment_choice()
+
+        # Rest of the method remains the same
         if self.payment_app == 'preference':
             if self.payment_round == 1:
                 table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
             else:
                 table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
         else:
-            if self.payment_round <= 2:
+            if self.payment_round <= C.P2ROUNDS * 0.5:
                 table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
             else:
                 table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
         return TABLES[table_name], table_name
 
 
-class SurveyInstructions(Page):
 
+
+class SurveyInstructions(Page):
     pass
+
 
 class Survey(Page):
     form_model = 'player'
@@ -332,40 +438,47 @@ class Survey(Page):
     def before_next_page(player: Player, timeout_happened):
         player.set_payment_choice()
 
+
 class RoundSelection(Page):
     @staticmethod
     def vars_for_template(player: Player):
         table_data, table_name = player.get_payment_table_data()
         if player.payment_app == 'preference':
             app_display = "Part 1"
-            comparison_map = {'ab': ['A', 'B'], 'ac': ['A', 'C'], 'bc': ['B', 'C']}
-            schools = comparison_map.get(player.payment_comparison, ['A', 'B'])
-            comparison_display = {'ab': 'School A vs School B', 'ac': 'School A vs School C',
-                                  'bc': 'School B vs School C'}.get(player.payment_comparison, '')
+            comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
+            schools = comparison_map.get(player.payment_comparison, ['X', 'Y'])
+            comparison_display = {'xy': 'School X vs School Y', 'xz': 'School X vs School Z',
+                                  'yz': 'School Y vs School Z'}.get(player.payment_comparison, '')
+
+            # Get the original question that was asked
+            question_display = f"Compare Schools {schools[0]} vs {schools[1]}"
+
             pref_answers = player.participant.vars.get(f'preference_{player.payment_round}',
                                                        {}) if player.participant else {}
             original_answer = pref_answers.get(player.payment_comparison, '')
+
             if player.payment_calculation_method == 'direct':
-                if f"{schools[0]} is better than {schools[1]}" in original_answer:
-                    choice_explanation = f"Your answer was: {schools[0]} is better than {schools[1]}. Therefore, you'll be paid by School {player.payment_choice}."
-                elif f"{schools[1]} is better than {schools[0]}" in original_answer:
-                    choice_explanation = f"Your answer was: {schools[1]} is better than {schools[0]}. Therefore, you'll be paid by School {player.payment_choice}."
+                if original_answer == f"{schools[0]} is better":
+                    choice_explanation = f"Your answer was: {schools[0]} is better. Therefore, you'll be paid by School {player.payment_choice}."
+                elif original_answer == f"{schools[1]} is better":
+                    choice_explanation = f"Your answer was: {schools[1]} is better. Therefore, you'll be paid by School {player.payment_choice}."
                 else:
                     choice_explanation = f"Paid by School {player.payment_choice}."
-            elif player.payment_calculation_method == 'borrowed':
-                choice_explanation = f"Your answer was: Cannot compare {schools[0]} and {schools[1]}. Therefore, you'll be paid by student {player.payment_source_participant}'s answer: School {player.payment_choice}."
-            elif player.payment_calculation_method == 'random':
-                choice_explanation = f"Your answer was: Cannot compare {schools[0]} and {schools[1]}. No definitive answer available: Randomly paid by School {player.payment_choice}."
+            elif player.payment_calculation_method == 'pending_proportion':
+                choice_explanation = f"Your answer was: Cannot compare the two. On the next page, you'll see information about how other participants decided between these options and make your choice."
             else:
-                choice_explanation = f"Randomly paid by School {player.payment_choice} due to missing data."
+                choice_explanation = f"Paid by School {player.payment_choice}."
         else:
             app_display = "Part 2"
             comparison_display = "School Matching"
+            question_display = "School Matching Decision"
             choice_explanation = f"You were matched with School {player.payment_choice} in Part 2 Round {player.payment_round}. Therefore, you'll be paid by School {player.payment_choice}."
+
         return {
             'app_display': app_display,
             'round_number': player.payment_round,
             'comparison_display': comparison_display,
+            'question_display': question_display,
             'payment_choice': player.payment_choice,
             'payment_description': player.payment_description,
             'choice_explanation': choice_explanation,
@@ -377,6 +490,82 @@ class RoundSelection(Page):
             'is_provisional': True
         }
 
+
+class ProportionChoice(Page):
+    form_model = 'player'
+    form_fields = ['proportion_choice']
+
+    @staticmethod
+    def is_displayed(player: Player):
+
+        # Only proceed if payment_app is 'preference'
+        if player.field_maybe_none('payment_app') != 'preference':
+            return False
+
+        # Check if necessary fields are available
+        if player.field_maybe_none('payment_comparison') is None or player.field_maybe_none('payment_round') is None:
+            return False
+
+        # Get the original answer
+        comparison = player.payment_comparison
+        round_num = player.payment_round
+        pref_data = player.participant.vars.get(f'preference_{round_num}', {})
+        original_answer = pref_data.get(comparison, '')
+
+
+        # Check conditions
+        should_display = (original_answer == "Cannot compare the two" and
+                          not player.participant.vars.get('proportion_choice_made', False))
+
+        return should_display
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        # Get the comparison schools
+        comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
+        schools = comparison_map.get(player.payment_comparison, ['X', 'Y'])
+        first_school = schools[0]
+        second_school = schools[1]
+
+        # Get the corresponding lotteries
+        participant_type = player.participant.vars.get('type')
+        if player.payment_round == 1:
+            table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+        else:
+            table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+
+        # Get lottery descriptions
+        first_lottery = C.TABLE_INSTRUCTIONS[table_name].get(first_school, '')
+        second_lottery = C.TABLE_INSTRUCTIONS[table_name].get(second_school, '')
+
+        # Calculate proportions from all Part 1 participants
+        proportions = player.calculate_lottery_proportions(first_lottery, second_lottery)
+
+        table_data, _ = player.get_payment_table_data()
+
+        return {
+            'first_school': first_school,
+            'second_school': second_school,
+            'first_lottery': first_lottery,
+            'second_lottery': second_lottery,
+            'first_proportion': proportions['first_proportion'],
+            'second_proportion': proportions['second_proportion'],
+            'total_definitive': proportions['total_definitive'],
+            'table_data': table_data,
+            'headers': table_data['headers'],
+            'rows': table_data['rows'],
+            'column_widths': table_data['column_widths'],
+            'round_number': player.payment_round,
+            'valid_choices': schools,  # Add this to the template context
+        }
+
+    @staticmethod
+    def before_next_page(player: Player, timeout_happened):
+        player.participant.vars['proportion_choice_made'] = True
+        # Update payment choice based on proportion selection
+        player.payment_choice = player.proportion_choice
+        player.set_payment_description()  # Update payment description based on new choice
+        player.payment_calculation_method = 'proportion_choice'
 
 class ExperimenterPage(Page):
     form_model = 'player'
@@ -410,12 +599,16 @@ class FinalPayment(Page):
         table_data, table_name = player.get_payment_table_data()
         if player.payment_app == 'preference':
             app_display = "Part 1"
-            comparison_map = {'ab': ['A', 'B'], 'ac': ['A', 'C'], 'bc': ['B', 'C']}
-            comparison_display = {'ab': 'School A vs School B', 'ac': 'School A vs School C',
-                                  'bc': 'School B vs School C'}.get(player.payment_comparison, '')
+            comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
+            schools = comparison_map.get(player.payment_comparison, ['X', 'Y'])
+            comparison_display = {'xy': 'School X vs School Y', 'xz': 'School X vs School Z',
+                                  'yz': 'School Y vs School Z'}.get(player.payment_comparison, '')
+            question_display = f"Compare Schools {schools[0]} vs {schools[1]}"
         else:
             app_display = "Part 2"
             comparison_display = "School Matching"
+            question_display = "School Matching Decision"
+
         participation_fee = cu(5)
         player.total_payment = player.payment_amount + participation_fee
         is_provisional = not player.session.vars.get('lottery_results_submitted', False)
@@ -433,6 +626,7 @@ class FinalPayment(Page):
             'app_display': app_display,
             'round_number': player.payment_round,
             'comparison_display': comparison_display,
+            'question_display': question_display,
             'payment_choice': player.payment_choice,
             'payment_description': player.payment_description,
             'payment_amount': player.payment_amount,
@@ -454,10 +648,20 @@ class ThankYou(Page):
         }
 
 
+# page_sequence = [
+#     SurveyInstructions,
+#     Survey,
+#     RoundSelection,
+#     ProportionChoice,  # New page added here
+#     ExperimenterPage,
+#     FinalPayment,
+#     ThankYou
+# ]
+
 page_sequence = [
     SurveyInstructions,
-    Survey,
     RoundSelection,
+    ProportionChoice,  # New page added here
     ExperimenterPage,
     FinalPayment,
     ThankYou

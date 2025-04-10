@@ -14,21 +14,25 @@
 <div class="narrow-body">
     <div class="result-container">
         <div class="alert alert-info">
-            <p><strong>Note:</strong> Your final payment will be determined after the balls are drawn from the urns.</p>
+            <p><strong>Note:</strong> Your final payment will be determined after the balls are drawn from the containers.</p>
         </div>
 
         <div class="school-details">
             <h4>Round Selection</h4>
-            <p>The "{{ comparison_display }}" in {{ app_display }} Round {{ round_number }} is randomly selected for your payment.</p>
+            <p>The <strong>"{{ comparison_display }}"</strong> in <strong>{{ app_display }} Round {{ round_number }}</strong> is randomly selected for your payment.</p>
 
             <p>{{ choice_explanation }}</p>
 
-            <p>School {{ payment_choice }} details: {{ payment_description }}.</p>
-
+            {% if app_display != "Part 1" or "Cannot compare the two" not in choice_explanation %}
+                <p>School {{ payment_choice }} details: <strong>{{ payment_description }}.</strong></p>
+            {% endif %}
+        </div>
 
         </div>
 
-        <!-- No next button per requirements -->
+    </div>
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
     </div>
 </div>
 

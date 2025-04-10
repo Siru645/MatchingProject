@@ -5,25 +5,25 @@ from os import environ
 SESSION_CONFIGS = [
     dict(
         name='DA_One',
-        app_sequence=['instruction', 'preference', 'mechanisms', 'survey_payment'],
+        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms', 'survey_payment'],
         num_demo_participants=12,
         treatment='DA_O' #Treatment identifier stored in 'treatment'
     ),
     dict(
         name='DA_Pairwise',
-        app_sequence=['instruction', 'preference', 'mechanisms_p', 'survey_payment'],
+        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
         num_demo_participants=12,
         treatment='DA_P'
     ),
     dict(
         name='TTC_One',
-        app_sequence=['instruction', 'preference', 'mechanisms', 'survey_payment'],
+        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms', 'survey_payment'],
         num_demo_participants=12,
         treatment='TTC_O'
     ),
     dict(
         name='TTC_Pairwise',
-        app_sequence=['instruction', 'preference', 'mechanisms_p', 'survey_payment'],
+        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
         num_demo_participants=12,
         treatment='TTC_P'
     )
@@ -66,10 +66,10 @@ REAL_WORLD_CURRENCY_CODE = 'USD'
 USE_POINTS = False
 
 ADMIN_USERNAME = 'admin'
-# for security, best to set admin password in an environment variable
+
 ADMIN_PASSWORD = environ.get('OTREE_ADMIN_PASSWORD')
 
 DEMO_PAGE_INTRO_HTML = """ """
 
-SECRET_KEY = '6235384323911'
+SECRET_KEY = '2025.2025'
 

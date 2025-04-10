@@ -1,0 +1,197 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+   <style>
+     .decision-card {
+        border: 2px solid #28a745;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+        background-color: #f8fff9;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+     }
+
+     .decision-title {
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #d4edda;
+     }
+
+     .school-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+     }
+
+     .school-header {
+        font-weight: bold;
+        margin-bottom: 10px;
+     }
+
+     .proportion-bar {
+        height: 30px;
+        background-color: #e9ecef;
+        border-radius: 5px;
+        margin: 15px 0;
+        position: relative;
+        overflow: hidden;
+     }
+
+     .proportion-fill {
+        height: 100%;
+        background-color: #0d6dfb;
+        position: absolute;
+        left: 0;
+        top: 0;
+     }
+
+     .proportion-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        font-weight: bold;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+     }
+
+     .choice-section {
+        margin-top: 30px;
+        background-color: #f0e6ff;
+        padding: 20px;
+        border-radius: 5px;
+     }
+
+     .choice-option {
+        margin: 10px 0;
+        padding: 10px;
+        background-color: white;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+     }
+
+     .hide-option {
+        display: none;
+     }
+   </style>
+{{ endblock }}
+
+{% block title %}
+   <div class="narrow-body">
+      Choose School for Payment - Practice Round {{ round_number }}
+   </div>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-body">
+   <div class="instructions-subheading">Payoff Table for Reference</div>
+   <table class="lottery-table">
+      <thead>
+         <tr>
+            <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
+            <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+            <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+            {% if column_widths|length > 3 %}
+               <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+            {% endif %}
+         </tr>
+      </thead>
+      <tbody>
+         {% for row in rows %}
+            <tr>
+               <td>{{ row.school }}</td>
+               {% for cell in row.cells %}
+                  <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+               {% endfor %}
+            </tr>
+         {% endfor %}
+      </tbody>
+   </table>
+
+   <div class="instructions-subheading">For the question comparing School {{ first_school }} vs School {{ second_school }}, your answer was "Cannot compare the two".</div>
+
+   <div class="decision-card">
+      <div class="decision-title">Your Decision</div>
+      <div class="instructions-subheading">Here's how others chose between these options:</div>
+
+      <div class="school-section">
+         <div class="school-header">School {{ first_school }}</div>
+         <div class="proportion-bar">
+            <div class="proportion-fill" style="width: {{ first_proportion }}%;"></div>
+            <div class="proportion-text">{{ first_proportion }}%</div>
+         </div>
+      </div>
+
+      <div class="school-section">
+         <div class="school-header">School {{ second_school }}</div>
+         <div class="proportion-bar">
+            <div class="proportion-fill" style="width: {{ second_proportion }}%;"></div>
+            <div class="proportion-text">{{ second_proportion }}%</div>
+         </div>
+      </div>
+
+      <div class="choice-section">
+         <div class="instructions-subheading" style="color: black; font-weight: bold;">
+            <p>Please choose one to decide your final payment:</p>
+         </div>
+
+         <!-- Create specific radio buttons for just the two options -->
+         <div id="custom-choices">
+            <div class="radio">
+               <label>
+                  <input type="radio" name="custom_proportion_choice" value="{{ first_school }}">
+                  School {{ first_school }}
+               </label>
+            </div>
+            <div class="radio">
+               <label>
+                  <input type="radio" name="custom_proportion_choice" value="{{ second_school }}">
+                  School {{ second_school }}
+               </label>
+            </div>
+         </div>
+
+         <!-- Hide the original form field -->
+         <div style="display: none;">
+            {{ formfield 'proportion_choice' }}
+         </div>
+      </div>
+   </div>
+
+   <div class="next-button">
+      <button type="submit" class="btn btn-primary">Submit</button>
+   </div>
+</div>
+<script>
+   document.addEventListener('DOMContentLoaded', function() {
+      // Get the custom radio buttons
+      const customRadios = document.querySelectorAll('input[name="custom_proportion_choice"]');
+
+      // Get the original hidden form field inputs
+      const hiddenInputs = document.querySelectorAll('input[name="proportion_choice"]');
+
+      // Add change event listeners to the custom radio buttons
+      customRadios.forEach(radio => {
+         radio.addEventListener('change', function() {
+            if (this.checked) {
+               // Update the corresponding hidden input
+               hiddenInputs.forEach(input => {
+                  if (input.value === this.value) {
+                     input.checked = true;
+                  }
+               });
+            }
+         });
+      });
+   });
+</script>
+{% endblock %}

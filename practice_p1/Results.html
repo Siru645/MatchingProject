@@ -1,0 +1,62 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Practice Round {{ round_number }} Results
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="result-container">
+            {% if timeout_happened %}
+            <p class="alert alert-warning" style="margin-top: 10px;">
+                <strong>Note:</strong> Since you didn't answer within the time limit, random answers were submitted.
+            </p>
+            {% endif %}
+
+            {% if choice_method != 'proportion' %}
+            <div class="school-details">
+            <p> <strong>The question"{{ comparison_display }}" in Practice Round {{ round_number }}</strong> is randomly selected for your payment.</p>
+
+            <p>Your answer was: <strong>{{ answer }}</strong></p>
+
+            <p>Based on your answer, <strong>School {{ selected_school }}</strong> was selected for payment.</p>
+
+            <p><strong>School {{ selected_school }} details:</strong> {{ lottery_description }}</p>
+
+            <div class="payment-box">
+                <p><strong>School {{ selected_school }} payment:</strong> {{ payment_amount }}</p>
+                <p class="total-payment"><strong>Total practice earnings:</strong> {{ payment_amount }}</p>
+            </div>
+
+            {% else %}
+
+            <p>Based on your answer, <strong>School {{ selected_school }}</strong> was selected for payment.</p>
+
+            <p><strong>School {{ selected_school }} details:</strong> {{ lottery_description }}</p>
+
+            <div class="payment-box">
+                <p><strong>School {{ selected_school }} payment:</strong> {{ payment_amount }}</p>
+                <p class="total-payment"><strong>Total practice earnings:</strong> {{ payment_amount }}</p>
+            </div>
+
+            {% endif %}
+
+            <div class="alert alert-warning" style="margin-top: 15px;">
+                <p><strong>Remember:</strong> This is a practice round. In the actual experiment,
+                    one round from both parts will be randomly selected for real payment,
+                    and the balls will be drawn from the containers in the room to determine your final payment.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Next</button>
+    </div>
+</div>
+{{ endblock }}
