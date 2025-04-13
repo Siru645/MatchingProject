@@ -15,7 +15,7 @@
     <p> Please answer all questions correctly to proceed. </p>
 
     <div class="form-group">
-        1. If your answer to the chosen question is "Z is better than X", you will be paid based on:
+        1. If your answer to "Compare Schools X and Z" is "Z is better", you will be paid based on:
         <div class="radio-select-option">
             {{ form.q1 }}
             {% if form.q1.errors %}
@@ -27,7 +27,7 @@
     </div>
 
     <div class="form-group">
-        2. If your answer to the chosen question is "Cannot compare X and Y", you will be paid based on:
+        2. If your answer to "Compare Schools X and Y" is "Cannot compare X and Y", you will be paid based on:
         <div class="radio-select-option">
             {{ form.q2 }}
             {% if form.q2.errors %}
