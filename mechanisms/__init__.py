@@ -15,34 +15,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 6
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         },
         'Table2': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'get $15'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'pays $15 for sure'
         },
         'Table3': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table4': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '7 balls pay $15 each, 3 balls pay $8 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table6': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         }
     }
 
@@ -310,6 +310,8 @@ class SubmitPreference(Page):
         table_name = player.get_table_name()
         table_data = TABLES[table_name]
         preference_round = player.get_preference_round()
+        current_round = player.round_number
+        halfway_round = int(C.NUM_ROUNDS * 0.5) + 1
 
         # Get answers from all students
         all_students_answers = player.get_all_students_answers()
@@ -329,6 +331,8 @@ class SubmitPreference(Page):
             'page_title': f'Part 2 Round {player.round_number}',
             'student_role': player.student_role,
             'preference_round': preference_round,
+            'current_round': current_round,
+            'halfway_round': halfway_round,
             'answer_data': all_students_answers,
             'inherit_from_previous': inherit_from_previous,
             'previous_round': player.round_number - 1 if inherit_from_previous else None,

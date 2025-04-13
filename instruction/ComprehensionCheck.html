@@ -38,40 +38,40 @@
         </div>
     </div>
 
-    <p> Use the following payoff table to answer questions 3 and 4 </p>
-
+    <p> Use the following school options to answer questions 3 and 4 </p>
+<div class="school-display-container">
+    <!-- Left side: Table -->
+    <div class="table-container">
     <table class="lottery-table">
-        <colgroup>
-            <col style="width: 32%;">
-            <col style="width: 27%;">
-            <col style="width: 20.5%;">
-            <col style="width: 20.5%;">
-        </colgroup>
         <tr>
-            <th>Ball number</th>
-            <th>1--4</th>
-            <th>5--7</th>
-            <th>8--10</th>
+            <th rowspan="2" style="width: 20%;">School</th>
+            <th colspan="3">Ball number</th>
         </tr>
         <tr>
-            <td>School X</td>
-            <td>$18</td>
-            <td colspan="2">$8</td>
+            <th style="width: 32%;">1--4</th>
+            <th style="width: 24%;">5--7</th>
+            <th style="width: 24%;">8--10</th>
         </tr>
         <tr>
-            <td>School Y</td>
-            <td colspan="2">$15</td>
-            <td>$8</td>
+            <td>X</td>
+            <td>$12</td>
+            <td colspan="2">$6</td>
         </tr>
         <tr>
-            <td>School Z</td>
-            <td colspan="3">$18 or $8</td>
-
+            <td>Y</td>
+            <td colspan="3">$12 or $6</td>
+        </tr>
+        <tr>
+            <td>Z</td>
+            <td colspan="2">$10</td>
+            <td>$5</td>
         </tr>
     </table>
+    </div>
+</div>
 
     <div class="form-group">
-        3. If your payoff is based on School Y, a ball will be drawn from:
+        3. If your payoff is based on School Y, a ball will be drawn from the container with:
         <div class="radio-select-option">
             {{ form.q3 }}
             {% if form.q3.errors %}
@@ -83,7 +83,7 @@
     </div>
 
     <div class="form-group">
-        4. If your payoff is based on School Z, a ball will be drawn from:
+        4. If your payoff is based on School Z, a ball will be drawn from the container with:
         <div class="radio-select-option">
             {{ form.q4 }}
             {% if form.q4.errors %}

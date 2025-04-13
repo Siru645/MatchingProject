@@ -5,6 +5,25 @@
     display: block; /* Ensure block behavior */
 }
 
+
+.math {
+    font-family: serif;
+    font-size:13pt;
+    font-style:italic;
+}
+
+.otree-body.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+.otree-title.page-header{
+    padding: 20px 10px 10px;
+    text-align:center;
+    color: #0d6dfb;
+}
+
 .consent-subheading{
     padding-top:4pt;
     color: #0d6dfb;
@@ -19,7 +38,7 @@
 }
 
 .radio-select-option {
-margin-left: 30px; /* Adjust the value as needed for the indent */
+    margin-left: 30px; /* Adjust the value as needed for the indent */
 }
 
 .class {
@@ -52,25 +71,74 @@ margin-left: 30px; /* Adjust the value as needed for the indent */
     width:500px;
 }
 
-
-.lottery-table {
-    width: 50%;
-    border-collapse: collapse;
-    margin-top: 10px;
+/* Container for both table and images */
+.school-display-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
     margin-bottom: 15px;
+    width: 100%;
 }
 
-.lottery-table th {
-    border: 1px solid #000;  /* Add borders to all cells */
-    background-color: lightgray;
-    padding: 2px;
-    text-align: center;
+/* Table container */
+.table-container {
+    flex: 0 0 40%;
+    max-width: 40%;
 }
 
+/* Make sure the lottery table fills its container */
+.table-container .lottery-table {
+    width: 100%;
+}
+
+/* Lottery table styling */
+.lottery-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Add borders to lottery table cells */
+.lottery-table th,
 .lottery-table td {
-    border: 1px solid #000;  /* Add borders to all cells */
-    padding: 2px;
+    border: 1px solid #000;
+    padding: 2px 4px;
     text-align: center;
+}
+
+/* Optional: Style headers to match other tables */
+.lottery-table th {
+    background-color: lightgray;
+}
+
+/* Images container */
+.school-images {
+    flex: 0 0 58%;
+    max-width: 58%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+/* Individual image container */
+.school-image-container {
+    flex: 0 0 32%;
+    max-width: 32%;
+    text-align: center;
+}
+
+/* School name styling */
+.school-name {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+/* Image styling */
+.school-image {
+    width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
 }
 
 .answer-table {
@@ -433,152 +501,7 @@ ul{
 .total-payment {
     font-size: 1.2em;
     color: #28a745;
-    border-top: 1px solid #dee2e6;
-    padding-top: 10px;
     margin-top: 10px;
 }
 
 /*All above has been used      */
-
-.example-table {
-    border-collapse: seperate;
-    border-spacing: 0;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    padding-bottom: 20px;
-    margin: auto;
-}
-
-.row-light {
-    background-color: lightgray;
-}
-
-.row-white {
-    background-color: #ffffff;
-}
-.tg {
-    border-collapse: collapse;
-    border-spacing: 0;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    margin:auto;
-    }
-
-.tg td {
-    text-align: center;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    padding:8px;
-    }
-
-.tg th {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12pt;
-    overflow: hidden;
-    padding: 0 4px;
-    word-break: normal;
-    text-align: center;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    }
-
-.tg th {
-    background-color: lightgray;
-    font-weight: bold;
-    padding: 0 15px;
-    }
-
-.tg .tg-yj5y {
-    background-color: lightgray;
-    }
-
-.tg .tg-3xi5 {
-    background-color: #ffffff;
-    }
-
-.example-table td {
-    text-align: center;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    padding: 1px 5px;
-    }
-
-.example-table th {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12pt;
-    overflow: hidden;
-    word-break: normal;
-    text-align: center;
-    border-color: black;
-    border-style: solid;
-    border-width: 1px;
-    background-color: lightgray;
-    font-weight: bold;
-    padding: 1px 5px;
-    }
-
-
-
-.decision-1-subsection{
-text-align:center;
-font-size:14pt;
-margin-bottom:-4px;
-margin-top:30px;
-font-weight:bold;
-}
-
-
-.math {
-font-family: serif;
-font-size:13pt;
-font-style:italic;
-}
-
-.otree-body.container {
-max-width: 1200px;
-margin: 0 auto;
-}
-
-.decision-header {
-font-size: 16pt;
-font-weight: bold;
-text-decoration:underline;
-padding-top:8px;
-padding-bottom:8px;
-}
-
-
-
-.otree-title.page-header{
-color: #0d6dfb;
-padding: 20px 10px 10px;
-text-align:center;
-}
-
-.decision-2-header{
-font-size:18pt !important;
-line-height: 1.3;
-padding:8px !important;
-}
-
-.random-number{
-font-size:18pt !important;
-font-weight:bold;
-background-color: lightgray;
-}
-
-.results-header{
-font-weight:bold;
-font-size:16pt;
-color: #0d6dfb;
-}
-
-.notice-text{
-font-size:14pt;
-font-weight:500;
-}

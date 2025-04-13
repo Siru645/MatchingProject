@@ -1,56 +1,77 @@
 {% load static %}
 
-{{ block style }}
+{% block style %}
    <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
-{{ endblock }}
+   <style>
+        .result-ball-container {
+            text-align: center;
+            margin: 20px 0;
+        }
 
-{{ block title }}
+        .result-ball {
+            max-width: 100px;
+            height: auto;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+   </style>
+{% endblock %}
+
+{% block title %}
     <div class="narrow-body">
-        Practice Round {{ round_number }} Results
+        Result - Practice Round {{ round_number }}
     </div>
-{{ endblock }}
+{% endblock %}
 
-{{ block content }}
+{% block content %}
 <div class="narrow-body">
     <div class="result-container">
-            {% if timeout_happened %}
-            <p class="alert alert-warning" style="margin-top: 10px;">
-                <strong>Note:</strong> Since you didn't answer within the time limit, random answers were submitted.
-            </p>
+
+        <div class="school-details">
+            <div class="instructions-subheading" style="margin-bottom: 20px">Randomly Selected Question</div>
+
+            <p>The question <strong>"{% if selected_comparison == 'xy' %}School X vs School Y{% elif selected_comparison == 'xz' %}School X vs School Z{% elif selected_comparison == 'yz' %}School Y vs School Z{% else %}{{ selected_comparison }}{% endif %}"</strong> was randomly selected.</p>
+
+            <p><strong>Your answer:</strong> {{ answer }}</p>
+            <p><strong>School selected for payment:</strong> School {{ selected_school }}</p>
+
+            {% if "Cannot compare" in answer %}
+            <div class="previous-answers-notice">
+                <p class="reminder-text"><strong>Note:</strong> Since you chose "Cannot compare", in the real experiment,
+                you would be offered to select among participants who chose "better than" answers at the end of the experiment.
+                However, for this practice round, {{ selected_school }} is randomly selected to determine your payment.</p>
+            </div>
             {% endif %}
+        </div>
 
-            {% if choice_method != 'proportion' %}
-            <div class="school-details">
-            <p> <strong>The question"{{ comparison_display }}" in Practice Round {{ round_number }}</strong> is randomly selected for your payment.</p>
+        <div class="school-details">
+            <div class="instructions-subheading" style="margin-bottom: 20px">Result</div>
 
-            <p>Your answer was: <strong>{{ answer }}</strong></p>
-
-            <p>Based on your answer, <strong>School {{ selected_school }}</strong> was selected for payment.</p>
-
-            <p><strong>School {{ selected_school }} details:</strong> {{ lottery_description }}</p>
-
-            <div class="payment-box">
-                <p><strong>School {{ selected_school }} payment:</strong> {{ payment_amount }}</p>
-                <p class="total-payment"><strong>Total practice earnings:</strong> {{ payment_amount }}</p>
+            <!-- Result Ball Display -->
+            <div class="result-ball-container">
+                {% if "7 balls pay $12 each, 3 balls pay $5 each" in lottery_description %}
+                    <img src="{% static 'picture/ball_12.png' %}" class="result-ball" alt="Ball with $12">
+                {% elif "4 balls pay $15 each, 6 balls pay $5 each" in lottery_description %}
+                    <img src="{% static 'picture/ball_5.png' %}" class="result-ball" alt="Ball with $5">
+                {% elif "each ball pays $15 or $5 but the mix is not shown" in lottery_description %}
+                    <img src="{% static 'picture/ball_15.png' %}" class="result-ball" alt="Ball with $15">
+                {% elif "pays $10 for sure" in lottery_description %}
+                    <img src="{% static 'picture/practice_10.png' %}" class="result-ball" alt="Ball with $10">
+                {% endif %}
             </div>
 
-            {% else %}
-
-            <p>Based on your answer, <strong>School {{ selected_school }}</strong> was selected for payment.</p>
-
-            <p><strong>School {{ selected_school }} details:</strong> {{ lottery_description }}</p>
-
             <div class="payment-box">
-                <p><strong>School {{ selected_school }} payment:</strong> {{ payment_amount }}</p>
-                <p class="total-payment"><strong>Total practice earnings:</strong> {{ payment_amount }}</p>
-            </div>
-
-            {% endif %}
-
-            <div class="alert alert-warning" style="margin-top: 15px;">
-                <p><strong>Remember:</strong> This is a practice round. In the actual experiment,
-                    one round from both parts will be randomly selected for real payment,
-                    and the balls will be drawn from the containers in the room to determine your final payment.</p>
+                {% if "7 balls pay $12 each, 3 balls pay $5 each" in lottery_description %}
+                    <p class="total-payment"><strong>Your payment:</strong> $12</p>
+                {% elif "4 balls pay $15 each, 6 balls pay $5 each" in lottery_description %}
+                    <p class="total-payment"><strong>Your payment:</strong> $5</p>
+                {% elif "each ball pays $15 or $5 but the mix is not shown" in lottery_description %}
+                    <p class="total-payment"><strong>Your payment:</strong> $15</p>
+                {% elif "pays $10 for sure" in lottery_description %}
+                    <p class="total-payment"><strong>Your payment:</strong> $10</p>
+                {% else %}
+                    <p class="total-payment"><strong>Your payment:</strong> ${{ payment_amount }}</p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -59,4 +80,4 @@
         <button type="submit" class="btn btn-primary">Next</button>
     </div>
 </div>
-{{ endblock }}
+{% endblock %}

@@ -1,13 +1,13 @@
 # practice_p1/__init__.py
 from otree.api import *
 
-from instruction import BreakPage
 from .practicetables import TABLES
 import random
 
 doc = """
-Practice rounds for Part 1 (preference elicitation) with feedback after each round
+Practice rounds for Part 1 (preference elicitation) with images and drawing simulation
 """
+
 
 class C(BaseConstants):
     NAME_IN_URL = 'practice_p1'
@@ -16,35 +16,38 @@ class C(BaseConstants):
     TIMEOUT_SECONDS = 90
 
     LOTTERY_REALIZATIONS = {
-        'get $10': 10,
-        'one ball will be drawn from the container with 7 balls labeled $12 and 3 labeled $5': 12,
-        'one ball will be drawn from the container with 4 balls labeled $15 and 6 labeled $5': 5,
-        'one ball will be drawn from the container with some balls labeled $15 and some labeled $5': 15
+        'pays $10 for sure': 10,
+        '7 balls pay $12 each, 3 balls pay $5 each': 12,
+        '4 balls pay $15 each, 6 balls pay $5 each': 5,
+        'each ball pays $15 or $5 but the mix is not shown': 15
     }
 
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'X': 'get $10',
-            'Y': 'one ball will be drawn from the container with 7 balls labeled $12 and 3 labeled $5',
-            'Z': 'one ball will be drawn from the container with 4 balls labeled $15 and 6 labeled $5'
+            'X': 'pays $10 for sure',
+            'Y': '7 balls pay $12 each, 3 balls pay $5 each',
+            'Z': '4 balls pay $15 each, 6 balls pay $5 each'
         },
         'Table2': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $15 and 6 labeled $5',
-            'Y': 'one ball will be drawn from the container with some balls labeled $15 and some labeled $5',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $12 and 3 labeled $5'
+            'X': '4 balls pay $15 each, 6 balls pay $5 each',
+            'Y': 'each ball pays $15 or $5 but the mix is not shown',
+            'Z': '7 balls pay $12 each, 3 balls pay $5 each'
         },
         'Table3': {
-            'X': 'one ball will be drawn from the container with some balls labeled $15 and some labeled $5',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $15 and 6 labeled $5',
-            'Z': 'get $10'
+            'X': 'each ball pays $15 or $5 but the mix is not shown',
+            'Y': '4 balls pay $15 each, 6 balls pay $5 each',
+            'Z': 'pays $10 for sure'
         }
     }
+
 
 class Subsession(BaseSubsession):
     pass
 
+
 class Group(BaseGroup):
     pass
+
 
 class Player(BasePlayer):
     xy = models.StringField(
@@ -64,16 +67,7 @@ class Player(BasePlayer):
     selected_school = models.StringField()
     payment_amount = models.CurrencyField()
     final_payment_made = models.BooleanField(initial=False)
-
-    proportion_choice = models.StringField(
-        choices=[
-            ('X', 'School X'),
-            ('Y', 'School Y'),
-            ('Z', 'School Z')
-        ],
-        widget=widgets.RadioSelect,
-        label="Based on the proportions above, which school would you like to choose for payment?"
-    )
+    skip_drawing = models.BooleanField(initial=False)
 
     def get_table_name(self):
         return f'Table{self.round_number}'
@@ -97,14 +91,21 @@ class Player(BasePlayer):
             self.selected_school = schools[1]
             self.calculate_payment()
         else:
-            self.selected_school = None
+            # If cannot compare, randomly select one of the schools
+            self.selected_school = random.choice(schools)
+            self.calculate_payment()
+
+        # Check if we should skip the drawing simulation
+        table_name = self.get_table_name()
+        school_description = C.TABLE_INSTRUCTIONS[table_name][self.selected_school]
+        self.skip_drawing = "pays $10 for sure" in school_description
 
         self.participant.vars[f'practice_p1_round{self.round_number}'] = {
             'selected_comparison': self.selected_comparison,
             'schools': schools,
             'answer': answer,
             'selected_school': self.field_maybe_none('selected_school'),
-            'needs_proportion_choice': answer == "Cannot compare the two",
+            'skip_drawing': self.skip_drawing,
             'xy': self.xy,
             'xz': self.xz,
             'yz': self.yz,
@@ -122,90 +123,19 @@ class Player(BasePlayer):
     def calculate_payment(self):
         if not self.field_maybe_none('selected_school'):
             return
+
         table_name = self.get_table_name()
         lottery_description = C.TABLE_INSTRUCTIONS[table_name][self.selected_school]
+
+        # Determine the payment amount based on the lottery description
         self.payment_amount = cu(C.LOTTERY_REALIZATIONS.get(lottery_description, 0))
         self.final_payment_made = True
+
+        # Update participant vars with payment results
         round_data = self.participant.vars.get(f'practice_p1_round{self.round_number}', {})
         round_data['payment_amount'] = self.payment_amount
         self.participant.vars[f'practice_p1_round{self.round_number}'] = round_data
 
-    def calculate_proportions(self, schools):
-        all_participants = self.session.get_participants()
-        first_school_preferred = 0
-        second_school_preferred = 0
-        total_definitive = 0
-
-        lottery_map = {
-            'get $10': 'L1',
-            'one ball will be drawn from the container with 7 balls labeled $12 and 3 labeled $5': 'L2',
-            'one ball will be drawn from the container with 4 balls labeled $15 and 6 labeled $5': 'L3',
-            'one ball will be drawn from the container with some balls labeled $15 and some labeled $5': 'L4'
-        }
-
-        table_name = self.get_table_name()
-        first_lottery = C.TABLE_INSTRUCTIONS[table_name][schools[0]]
-        second_lottery = C.TABLE_INSTRUCTIONS[table_name][schools[1]]
-        first_lottery_type = lottery_map.get(first_lottery, first_lottery)
-        second_lottery_type = lottery_map.get(second_lottery, second_lottery)
-
-        round_key = f'practice_p1_round{self.round_number}'
-        for p in all_participants:
-            if round_key not in p.vars:
-                continue
-            round_data = p.vars[round_key]
-            answers = {
-                'xy': round_data.get('xy'),
-                'xz': round_data.get('xz'),
-                'yz': round_data.get('yz')
-            }
-
-            for comparison, pair in {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}.items():
-                if not answers.get(comparison):
-                    continue
-                answer = answers[comparison]
-                comp_first_lottery = C.TABLE_INSTRUCTIONS[table_name][pair[0]]
-                comp_second_lottery = C.TABLE_INSTRUCTIONS[table_name][pair[1]]
-                comp_first_lottery_type = lottery_map.get(comp_first_lottery, comp_first_lottery)
-                comp_second_lottery_type = lottery_map.get(comp_second_lottery, comp_second_lottery)
-
-                lottery_match = False
-                flip_result = False
-                if (comp_first_lottery_type == first_lottery_type and
-                        comp_second_lottery_type == second_lottery_type):
-                    lottery_match = True
-                elif (comp_first_lottery_type == second_lottery_type and
-                      comp_second_lottery_type == first_lottery_type):
-                    lottery_match = True
-                    flip_result = True
-
-                if lottery_match and "Cannot compare" not in answer:
-                    total_definitive += 1
-                    if flip_result:
-                        if f"{pair[1]} is better" in answer:
-                            first_school_preferred += 1
-                        else:
-                            second_school_preferred += 1
-                    else:
-                        if f"{pair[0]} is better" in answer:
-                            first_school_preferred += 1
-                        else:
-                            second_school_preferred += 1
-
-        if total_definitive == 0:
-            first_proportion = 50
-            second_proportion = 50
-        else:
-            first_proportion = round((first_school_preferred / total_definitive) * 100)
-            second_proportion = 100 - first_proportion
-
-        return {
-            'first_school': schools[0],
-            'second_school': schools[1],
-            'first_proportion': first_proportion,
-            'second_proportion': second_proportion,
-            'total_definitive': total_definitive
-        }
 
 class PrefElicitation(Page):
     form_model = 'player'
@@ -219,6 +149,7 @@ class PrefElicitation(Page):
         return {
             'table_data': table_data,
             'headers': table_data['headers'],
+            'subheaders': table_data['subheaders'],
             'rows': table_data['rows'],
             'column_widths': table_data['column_widths'],
             'current_round': player.round_number,
@@ -240,54 +171,33 @@ class PrefElicitation(Page):
             }
         player.select_random_question()
 
-class ProportionChoice(Page):
-    form_model = 'player'
-    form_fields = ['proportion_choice']
 
+class DrawingSimulation(Page):
     @staticmethod
     def is_displayed(player: Player):
-        round_data = player.participant.vars.get(f'practice_p1_round{player.round_number}', {})
-        return (round_data.get('selected_comparison') is not None and
-                round_data.get('needs_proportion_choice', False))
+        # Skip this page if the selected school pays $10 for sure
+        return not player.skip_drawing
 
     @staticmethod
     def vars_for_template(player: Player):
         round_data = player.participant.vars[f'practice_p1_round{player.round_number}']
-        schools = round_data['schools']
         table_name = player.get_table_name()
         table_data = TABLES[table_name]
-        lottery_descriptions = {
-            school: C.TABLE_INSTRUCTIONS[table_name][school] for school in schools
-        }
-        proportions = player.calculate_proportions(schools)
+        selected_school = round_data['selected_school']
+
+        # Get the school description
+        school_description = C.TABLE_INSTRUCTIONS[table_name][selected_school]
 
         return {
-            'comparison': round_data['selected_comparison'],
-            'first_school': schools[0],
-            'second_school': schools[1],
-            'first_lottery': lottery_descriptions[schools[0]],
-            'second_lottery': lottery_descriptions[schools[1]],
-            'first_proportion': proportions['first_proportion'],
-            'second_proportion': proportions['second_proportion'],
-            'total_definitive': proportions['total_definitive'],
-            'table_data': table_data,
-            'headers': table_data['headers'],
-            'rows': table_data['rows'],
-            'column_widths': table_data['column_widths'],
-            'table_instructions': C.TABLE_INSTRUCTIONS[table_name],
+            'selected_comparison': round_data['selected_comparison'],
+            'answer': round_data['answer'],
+            'selected_school': selected_school,
+            'school_description': school_description,
+            'payment_amount': player.payment_amount,
             'round_number': player.round_number,
-            'valid_choices': schools  # Pass valid choices for template
+            'table_instructions': C.TABLE_INSTRUCTIONS[table_name],
         }
 
-    @staticmethod
-    def before_next_page(player: Player, timeout_happened):
-        if not timeout_happened and player.proportion_choice:
-            player.selected_school = player.proportion_choice
-            round_data = player.participant.vars[f'practice_p1_round{player.round_number}']
-            round_data['selected_school'] = player.selected_school
-            round_data['choice_method'] = 'proportion'
-            player.participant.vars[f'practice_p1_round{player.round_number}'] = round_data
-            player.calculate_payment()
 
 class Results(Page):
     @staticmethod
@@ -307,7 +217,8 @@ class Results(Page):
             'yz': 'School Y vs School Z'
         }.get(comparison, 'Unknown comparison')
         selected_school_description = C.TABLE_INSTRUCTIONS[table_name][player.selected_school]
-        timeout_happened = player.participant.vars.get(f'practice_p1_round{player.round_number}_answers', {}).get('timeout_happened', False)
+        timeout_happened = player.participant.vars.get(f'practice_p1_round{player.round_number}_answers', {}).get(
+            'timeout_happened', False)
 
         return {
             'comparison_display': comparison_display,
@@ -318,27 +229,31 @@ class Results(Page):
             'lottery_description': selected_school_description,
             'answer': round_data['answer'],
             'timeout_happened': timeout_happened,
-            'choice_method': round_data.get('choice_method', 'direct'),
             'table_data': table_data,
             'headers': table_data['headers'],
+            'subheaders': table_data['subheaders'],
             'rows': table_data['rows'],
             'column_widths': table_data['column_widths'],
-            'table_instructions': C.TABLE_INSTRUCTIONS[table_name]
+            'table_instructions': C.TABLE_INSTRUCTIONS[table_name],
         }
 
+
 class WaitForAllPlayers(WaitPage):
-    title_text = "Please wait"
-    body_text = "Waiting for all participants to complete this part before continuing."
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 3
+
 
 class BreakPage(Page):
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 3
 
+
 page_sequence = [
     PrefElicitation,
-    WaitForAllPlayers,
-    ProportionChoice,
+    DrawingSimulation,
     Results,
+    WaitForAllPlayers,
     BreakPage
 ]

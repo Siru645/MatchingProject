@@ -13,9 +13,9 @@ class C(BaseConstants):
     NUM_TYPES = 3
     CORRECT_ANSWERS = {
         'q1': 'School Z',
-        'q2': 'Selecting some other student’s definitive answer',
-        'q3': 'An container with 7 balls labeled $15 and 3 balls labeled $8',
-        'q4': 'An container with some balls labeled $18 and some labeled $8',
+        'q2': 'Selecting among participants who chose "better than" answers',
+        'q3': 'each ball pays $12 or $6, but the mix is not shown',
+        'q4': '7 balls pay $10 each, 3 balls pay $5 each',
     }
 
 def creating_session(self):
@@ -41,27 +41,27 @@ class Player(BasePlayer):
     # Questions remain in fixed order
     q1 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Selecting some other student’s definitive answer'],
+                 'Selecting among participants who chose "better than" answers'],
         widget=widgets.RadioSelect
     )
 
     q2 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Selecting some other student’s definitive answer'],
+                 'Selecting among participants who chose "better than" answers'],
         widget=widgets.RadioSelect
     )
 
     q3 = models.StringField(
-        choices=['An container with 4 balls labeled $18 and 6 balls labeled $8',
-                 'An container with some balls labeled $18 and some labeled $8',
-                 'An container with 7 balls labeled $15 and 3 balls labeled $8'],
+        choices=['4 balls pay $12 each, 6 balls pay $6 each',
+                 'each ball pays $12 or $6, but the mix is not shown',
+                 '7 balls pay $10 each, 3 balls pay $5 each'],
         widget=widgets.RadioSelect
     )
 
     q4 = models.StringField(
-        choices=['An container with 4 balls labeled $18 and 6 balls labeled $8',
-                 'An container with some balls labeled $18 and some labeled $8',
-                 'An container with 7 balls labeled $15 and 3 balls labeled $8'],
+        choices=['4 balls pay $12 each, 6 balls pay $6 each',
+                 'each ball pays $12 or $6, but the mix is not shown',
+                 '7 balls pay $10 each, 3 balls pay $5 each'],
         widget=widgets.RadioSelect
     )
 
@@ -96,6 +96,4 @@ class WaitPage1(WaitPage):
 class BreakPage(Page):
     pass
 
-#page_sequence = [Welcome, ComprehensionCheck, P1Introduction, Break]
 page_sequence = [Consent, Welcome, P1Introduction, ComprehensionCheck, WaitPage1, BreakPage]
-# = [Welcome, P1Introduction, BreakPage]

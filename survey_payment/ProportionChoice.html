@@ -88,30 +88,117 @@
 {{ endblock }}
 
 {{ block content }}
+<!-- Fixed version - removing the table_instructions fallback -->
 <div class="narrow-body">
-   <div class="instructions-subheading">Payoff Table for Reference</div>
-   <table class="lottery-table">
-      <thead>
-         <tr>
-            <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
-            <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
-            <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
-            {% if column_widths|length > 3 %}
-               <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
-            {% endif %}
-         </tr>
-      </thead>
-      <tbody>
-         {% for row in rows %}
-            <tr>
-               <td>{{ row.school }}</td>
-               {% for cell in row.cells %}
-                  <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+   <div class="instructions-subheading" style="margin-bottom: 10px">School Options for Reference</div>
+
+   <!-- School Display Container with Table and Images -->
+   <div class="school-display-container">
+      <!-- Left side: Table -->
+      <div class="table-container">
+         <table class="lottery-table">
+            <thead>
+               <tr>
+                  <th rowspan="2" style="width: {{ column_widths.0 }}">School</th>
+                  <th colspan="{% if headers|length > 3 %}3{% else %}2{% endif %}">Ball number</th>
+               </tr>
+               <tr>
+                  <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                  <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                  {% if headers|length > 3 %}
+                     <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                  {% endif %}
+               </tr>
+            </thead>
+            <tbody>
+               {% for row in rows %}
+                  <tr>
+                     <td>{{ row.school }}</td>
+                     {% for cell in row.cells %}
+                        <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                     {% endfor %}
+                  </tr>
                {% endfor %}
-            </tr>
-         {% endfor %}
-      </tbody>
-   </table>
+            </tbody>
+         </table>
+      </div>
+
+      <!-- Right side: Images -->
+      <div class="school-images">
+         <div class="school-image-container">
+            <div class="school-name">School X</div>
+            {% if first_school == 'X' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School X">
+               {% endif %}
+            {% elif second_school == 'X' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School X">
+               {% endif %}
+            {% endif %}
+         </div>
+         <div class="school-image-container">
+            <div class="school-name">School Y</div>
+            {% if first_school == 'Y' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Y">
+               {% endif %}
+            {% elif second_school == 'Y' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Y">
+               {% endif %}
+            {% endif %}
+         </div>
+         <div class="school-image-container">
+            <div class="school-name">School Z</div>
+            {% if first_school == 'Z' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
+               {% endif %}
+            {% elif second_school == 'Z' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
+               {% endif %}
+            {% endif %}
+         </div>
+      </div>
+   </div>
 
    <div class="instructions-subheading">For the question
       <span style="color: black">Comparing School {{ first_school }} vs School {{ second_school }},</span>

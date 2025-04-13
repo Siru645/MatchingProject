@@ -14,34 +14,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 6
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         },
         'Table2': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'get $15'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'pays $15 for sure'
         },
         'Table3': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table4': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '7 balls pay $15 each, 3 balls pay $8 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table6': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         }
     }
 
@@ -280,8 +280,6 @@ def select_DA_matching(all_matchings, student_pref_lists):
         # Consider ALL preference lists, not just the one used in this matching
         swap_count = count_students_willing_to_swap(matching, student_pref_lists)
 
-        # Print for debugging
-        print(f"Matching: {matching}, Preferences: {preferences}, Swap count: {swap_count}")
 
         if swap_count < min_swap_count:
             min_swap_count = swap_count
@@ -289,13 +287,9 @@ def select_DA_matching(all_matchings, student_pref_lists):
         elif swap_count == min_swap_count:
             best_matchings.append({'matching': matching, 'preferences': preferences})
 
-    print(f"Minimum swap count: {min_swap_count}")
-    print(f"Found {len(best_matchings)} matchings with minimum swap count")
-
     # Randomly choose one of the best matchings
     chosen_matching = random.choice(best_matchings)
 
-    print(f"Randomly selected matching: {chosen_matching}")
     return chosen_matching
 
 
@@ -468,10 +462,6 @@ def select_TTC_matching(all_matchings, student_pref_lists):
         # Count students and schools involved in blocking pairs for this matching
         blocking_students, blocking_schools = count_blocking_pairs(matching, student_pref_lists, SchPrefs)
 
-        # Print for debugging
-        print(
-            f"Matching: {matching}, Preferences: {preferences}, Students in blocking pairs: {len(blocking_students)}, Schools in blocking pairs: {len(blocking_schools)}")
-
         # Store the counts in the matching data for future reference
         matching_data['blocking_students_count'] = len(blocking_students)
         matching_data['blocking_schools_count'] = len(blocking_schools)
@@ -484,15 +474,9 @@ def select_TTC_matching(all_matchings, student_pref_lists):
         elif len(blocking_students) == min_blocking_count:
             best_matchings.append({'matching': matching, 'preferences': preferences})
 
-    print(f"Minimum blocking students count: {min_blocking_count}")
-    print(f"Found {len(best_matchings)} matchings with minimum blocking students")
 
     # Randomly choose one of the best matchings
     chosen_matching_data = random.choice(best_matchings)
-
-    # Report additional data about the chosen matching
-    print(f"Randomly selected matching: {chosen_matching_data['matching']}")
-    print(f"Selected preferences: {chosen_matching_data['preferences']}")
 
     return chosen_matching_data
 
@@ -693,7 +677,7 @@ class Player(BasePlayer):
             return False
 
         # Round 11 also starts fresh (no inheritance)
-        if self.round_number == C.NUM_ROUNDS+1:
+        if self.round_number == C.NUM_ROUNDS*0.5+1:
             return False
 
         # All other rounds should inherit from the previous round
@@ -762,6 +746,8 @@ class SubmitPreference(Page):
     def vars_for_template(player: Player):
         table_name = player.get_table_name()
         table_data = TABLES[table_name]
+        current_round = player.round_number
+        halfway_round = int(C.NUM_ROUNDS * 0.5) + 1
         preference_round = player.get_preference_round()
 
         # Get answers from all students
@@ -781,6 +767,8 @@ class SubmitPreference(Page):
             'table_instructions': C.TABLE_INSTRUCTIONS[table_name],
             'page_title': f'Part 2 Round {player.round_number}',
             'student_role': player.student_role,
+            'current_round': current_round,
+            'halfway_round': halfway_round,
             'preference_round': preference_round,
             'answer_data': all_students_answers,
             'inherit_from_previous': inherit_from_previous,

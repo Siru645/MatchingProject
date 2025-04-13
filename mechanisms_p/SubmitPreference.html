@@ -21,7 +21,7 @@
         You are <span class="student-role">Student {{ student_role }}</span>.
     </div>
 
-    <button type="button" class="collapsible schools-priority-collapsible">Schools' priority over students (click to expand)</button>
+    <button type="button" class="collapsible schools-priority-collapsible">Schools' priority orders over students (click to expand)</button>
     <div class="content">
 
         <strong>Schools rank students from the highest priority to the lowest priority.</strong>
@@ -80,15 +80,22 @@
             </table>
         </div>
 
-        <div class="instructions-subheading">Your payoff table</div>
+        <div class="instructions-subheading" style="margin-bottom: 10px">School Options</div>
 
+<!-- School Display Container with Table and Images -->
+<div class="school-display-container">
+    <!-- Left side: Table -->
+    <div class="table-container">
         <table class="lottery-table">
             <thead>
                 <tr>
-                    <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
+                    <th rowspan="2" style="width: {{ column_widths.0 }}">School</th>
+                    <th colspan="{% if headers|length > 3 %}3{% else %}2{% endif %}">Ball number</th>
+                </tr>
+                <tr>
                     <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
                     <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
-                    {% if column_widths|length > 3 %}
+                    {% if headers|length > 3 %}
                         <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
                     {% endif %}
                 </tr>
@@ -104,10 +111,58 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    <!-- Right side: Images -->
+    <div class="school-images">
+        <div class="school-image-container">
+            <div class="school-name">School X</div>
+            {% if table_instructions.X == 'pays $15 for sure' %}
+                <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School X">
+            {% endif %}
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Y</div>
+            {% if table_instructions.Y == 'pays $15 for sure' %}
+                <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Y">
+            {% endif %}
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Z</div>
+            {% if table_instructions.Z == 'pays $15 for sure' %}
+                <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Z == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Z == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Y == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
+            {% endif %}
+        </div>
+    </div>
+</div>
 
     <!-- Decision Section - Made more salient with card styling -->
     <div class="decision-card">
         <div class="decision-title">Your Decisions</div>
+        {% if current_round == 1 or current_round == halfway_round%}
+        <div class="previous-answers-notice">
+            <p class="notice-text" style="font-size: 16px;">
+                The ranking(s) will automatically update on the right side as you make your choices.</p>
+        </div>
+        {% endif %}
 
         {% if inherit_from_previous %}
         <div class="previous-answers-notice">
@@ -136,7 +191,7 @@
             </div>
 
             <div class="preference-lists-container">
-                <div class="preference-lists-heading">Ranking(s) used in the matching <br>(1st best - 2nd best - 3rd best):</div>
+                <div class="preference-lists-heading">Ranking(s) used in the matching <br>(favorite - 2nd favorite - 3rd favorite):</div>
                 <div id="preference-lists">
                 </div>
             </div>
@@ -437,6 +492,7 @@
             }
         }
 
+        // Replace only this part in the existing script
         // Collapsible functionality
         var coll = document.getElementsByClassName("collapsible");
         for (var i = 0; i < coll.length; i++) {
@@ -448,14 +504,23 @@
             if (currentCollapsible.classList.contains("schools-priority-collapsible")) {
                 // Schools priority section starts collapsed
                 content.style.maxHeight = null;
-                // Update button text to show "expand" instead of "collapse"
+                content.classList.remove("content-open");
+                // Make sure it doesn't have the active class
+                currentCollapsible.classList.remove("active");
+                // Update text to show "expand" instead of "collapse"
                 if (currentCollapsible.textContent.includes("collapse")) {
                     currentCollapsible.textContent = currentCollapsible.textContent.replace("collapse", "expand");
                 }
-            } else {
-                // Other sections (like answers) start expanded
+            } else if (currentCollapsible.classList.contains("answers-collapsible")) {
+                // Answers section starts expanded
                 content.style.maxHeight = "1000px";
                 content.classList.add("content-open");
+                // Make sure it has the active class
+                currentCollapsible.classList.add("active");
+                // Update text to show "collapse" instead of "expand"
+                if (currentCollapsible.textContent.includes("expand")) {
+                    currentCollapsible.textContent = currentCollapsible.textContent.replace("expand", "collapse");
+                }
             }
 
             currentCollapsible.addEventListener("click", function() {
@@ -481,6 +546,7 @@
                 }
             });
         }
+
 
         // Add event listeners to all radio buttons after form is fully rendered
         setTimeout(function() {

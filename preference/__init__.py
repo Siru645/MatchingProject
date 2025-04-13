@@ -13,34 +13,34 @@ class C(BaseConstants):
     NUM_ROUNDS = 2  # Two rounds
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         },
         'Table2': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'get $15'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'pays $15 for sure'
         },
         'Table3': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table4': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '7 balls pay $15 each, 3 balls pay $8 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table6': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         }
     }
 

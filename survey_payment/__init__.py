@@ -7,7 +7,6 @@ doc = """
 This is the final app for payment calculation and post-task survey
 """
 
-
 class C(BaseConstants):
     NAME_IN_URL = 'survey_payment'
     PLAYERS_PER_GROUP = None
@@ -17,34 +16,34 @@ class C(BaseConstants):
     ADMIN_PASSWORD = '2025.2025'
     TABLE_INSTRUCTIONS = {
         'Table1': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         },
         'Table2': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'get $15'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'pays $15 for sure'
         },
         'Table3': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table4': {
-            'X': 'get $15',
-            'Y': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8',
-            'Z': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8'
+            'X': 'pays $15 for sure',
+            'Y': '7 balls pay $15 each, 3 balls pay $8 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Y': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Z': 'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8'
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': '7 balls pay $15 each, 3 balls pay $8 each'
         },
         'Table6': {
-            'X': 'one ball will be drawn from the container with some balls labeled $18 and some labeled $8',
-            'Y': 'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8',
-            'Z': 'get $15'
+            'X': 'each ball pays $18 or $8, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': 'pays $15 for sure'
         }
     }
 
@@ -263,10 +262,10 @@ class Player(BasePlayer):
 
         # Map each lottery description to a lottery type
         lottery_map = {
-            'one ball will be drawn from the container with some balls labeled $18 and some labeled $8': 'L0',
-            'get $15': 'L1',
-            'one ball will be drawn from the container with 7 balls labeled $15 and 3 labeled $8': 'L2',
-            'one ball will be drawn from the container with 4 balls labeled $18 and 6 labeled $8': 'L3'
+            'each ball pays $18 or $8, but the mix is not shown': 'L0',
+            'pays $15 for sure': 'L1',
+            '7 balls pay $15 each, 3 balls pay $8 each': 'L2',
+            '4 balls pay $18 each, 6 balls pay $8 each': 'L3'
         }
 
         first_lottery_type = lottery_map.get(first_lottery, '')
@@ -366,22 +365,23 @@ class Player(BasePlayer):
     def calculate_payment_amount(self):
         session = self.session
         if session.vars.get('lottery_results_submitted', False):
-            if 'get $15' in self.payment_description:
+            if 'pays $15 for sure' in self.payment_description:
                 self.payment_amount = cu(15)
-            elif 'one ball will be drawn' in self.payment_description:
-                if '$18 and 6 labeled $8' in self.payment_description:
-                    self.payment_amount = cu(session.vars.get('risky_lottery46_result', 18))
-                elif '$15 and 3 labeled $8' in self.payment_description:
-                    self.payment_amount = cu(session.vars.get('risky_lottery73_result', 15))
-                elif 'some balls labeled $18 and some labeled $8' in self.payment_description:
-                    self.payment_amount = cu(session.vars.get('ambiguous_lottery_result', 18))
-                else:
-                    self.payment_amount = cu(5)
+            elif '4 balls pay $18 each, 6 balls pay $8 each' in self.payment_description:
+                self.payment_amount = cu(session.vars.get('risky_lottery46_result', 18))
+            elif '7 balls pay $15 each, 3 balls pay $8 each' in self.payment_description:
+                self.payment_amount = cu(session.vars.get('risky_lottery73_result', 15))
+            elif 'each ball pays $18 or $8, but the mix is not shown' in self.payment_description:
+                self.payment_amount = cu(session.vars.get('ambiguous_lottery_result', 18))
+            else:
+                self.payment_amount = cu(5)
         else:
-            if 'get $15' in self.payment_description:
+            if 'pays $15 for sure' in self.payment_description:
                 self.payment_amount = cu(15)
-            elif 'one ball will be drawn' in self.payment_description:
-                self.payment_amount = cu(18 if '$18' in self.payment_description else 15)
+            elif '4 balls pay $18 each, 6 balls pay $8 each' in self.payment_description or 'each ball pays $18 or $8' in self.payment_description:
+                self.payment_amount = cu(8)  # Default value when lottery results not submitted
+            elif '7 balls pay $15 each, 3 balls pay $8 each' in self.payment_description:
+                self.payment_amount = cu(8)  # Default value when lottery results not submitted
             else:
                 self.payment_amount = cu(5)
 
@@ -414,7 +414,6 @@ class Player(BasePlayer):
             else:
                 table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
         return TABLES[table_name], table_name
-
 
 
 
@@ -470,9 +469,9 @@ class RoundSelection(Page):
                 choice_explanation = f"Paid by School {player.payment_choice}."
         else:
             app_display = "Part 2"
-            comparison_display = "School Matching"
-            question_display = "School Matching Decision"
-            choice_explanation = f"You were matched with School {player.payment_choice} in Part 2 Round {player.payment_round}. Therefore, you'll be paid by School {player.payment_choice}."
+            comparison_display = "School Assignment"
+            question_display = "School Assignment Decision"
+            choice_explanation = f"You were assigned to School {player.payment_choice} in Part 2 Round {player.payment_round}. Therefore, you'll be paid by School {player.payment_choice}."
 
         return {
             'app_display': app_display,
@@ -602,25 +601,25 @@ class FinalPayment(Page):
             comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
             schools = comparison_map.get(player.payment_comparison, ['X', 'Y'])
             comparison_display = {'xy': 'School X vs School Y', 'xz': 'School X vs School Z',
-                                  'yz': 'School Y vs School Z'}.get(player.payment_comparison, '')
+                                'yz': 'School Y vs School Z'}.get(player.payment_comparison, '')
             question_display = f"Compare Schools {schools[0]} vs {schools[1]}"
         else:
             app_display = "Part 2"
-            comparison_display = "School Matching"
-            question_display = "School Matching Decision"
+            comparison_display = "School Assignment"
+            question_display = "School Assignment Decision"
 
         participation_fee = cu(5)
         player.total_payment = player.payment_amount + participation_fee
         is_provisional = not player.session.vars.get('lottery_results_submitted', False)
         lottery_result_details = ""
         if not is_provisional:
-            if "some balls labeled $18 and some labeled $8" in player.payment_description:
+            if "each ball pays $18 or $8, but the mix is not shown" in player.payment_description:
                 lottery_result_details = f"${player.session.vars.get('ambiguous_lottery_result', 18)}"
-            elif "$18 and 6 labeled $8" in player.payment_description:
+            elif "4 balls pay $18 each, 6 balls pay $8 each" in player.payment_description:
                 lottery_result_details = f"${player.session.vars.get('risky_lottery46_result', 18)}"
-            elif "$15 and 3 labeled $8" in player.payment_description:
+            elif "7 balls pay $15 each, 3 balls pay $8 each" in player.payment_description:
                 lottery_result_details = f"${player.session.vars.get('risky_lottery73_result', 15)}"
-            elif "get $15" in player.payment_description:
+            elif "pays $15 for sure" in player.payment_description:
                 lottery_result_details = "You receive $15 for sure."
         return {
             'app_display': app_display,
@@ -660,8 +659,9 @@ class ThankYou(Page):
 
 page_sequence = [
     SurveyInstructions,
+    Survey,
     RoundSelection,
-    ProportionChoice,  # New page added here
+    ProportionChoice,
     ExperimenterPage,
     FinalPayment,
     ThankYou

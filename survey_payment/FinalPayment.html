@@ -15,11 +15,11 @@
     <div class="result-container">
         {% if is_provisional %}
             <div class="alert alert-warning">
-                <p><strong>Note:</strong> The lottery drawings have not been conducted yet. This is provisional payment information.</p>
+                <p><strong>Note:</strong> The ball drawings have not been conducted yet. This is provisional payment information.</p>
             </div>
         {% else %}
             <div class="alert alert-success">
-                <p><strong>Note:</strong> The lottery drawings have been conducted. This is your final payment.</p>
+                <p><strong>Note:</strong> The ball drawings have been conducted. This is your final payment.</p>
             </div>
         {% endif %}
 
@@ -31,7 +31,7 @@
             <p>You will be paid according to School {{ payment_choice }}: <strong>{{ payment_description }}.</strong></p>
 
             {% if not is_provisional %}
-                <p><strong>Lottery Result:</strong> {{ lottery_result_details }}</p>
+                <p><strong>Result:</strong> {{ lottery_result_details }}</p>
                 <div class="payment-box">
                     <p><strong>School {{ payment_choice }} payment:</strong> {{ payment_amount }}</p>
                     <p><strong>Participation fee:</strong> {{ participation_fee }}</p>

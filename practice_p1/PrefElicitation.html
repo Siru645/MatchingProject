@@ -14,42 +14,77 @@
 <div class="narrow-body">
     <!-- Information Section -->
     <div class="information-section">
-        <div class="instructions-subheading">Compare each pair of schools according to the following school payoff table.</div>
-
-        <table class="lottery-table">
-            <thead>
-                <tr>
-                    <th style="width: {{ column_widths.0 }}">{{ headers.0 }}</th>
-                    <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
-                    <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
-                    {% if column_widths|length > 3 %}
-                        <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in rows %}
-                    <tr>
-                        <td>{{ row.school }}</td>
-                        {% for cell in row.cells %}
-                            <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+        <!-- School Display Container with Table and Images - Using the same structure as P1Introduction -->
+        <div class="school-display-container">
+            <!-- Left side: Table -->
+            <div class="table-container">
+                <table class="lottery-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="width: 20%;">School</th>
+                            <th colspan="3">Ball number</th>
+                        </tr>
+                        <tr>
+                            {% if current_round == 3 %}
+                                <th style="width: 32%;">1-4</th>
+                                <th style="width: 48%;">5-10</th>
+                            {% else %}
+                                <th style="width: 32%;">1-4</th>
+                                <th style="width: 24%;">5-7</th>
+                                <th style="width: 24%;">8-10</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.school }}</td>
+                                {% for cell in row.cells %}
+                                    <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                                {% endfor %}
+                            </tr>
                         {% endfor %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    </tbody>
+                </table>
+            </div>
 
-        <div class="instructions">
-            <b>Remember:</b>
-            <ul class="remember-list">
-                <li>School X: {{ table_instructions.X }}</li>
-                <li>School Y: {{ table_instructions.Y }}</li>
-                <li>School Z: {{ table_instructions.Z }}</li>
-            </ul>
+            <!-- Right side: Images - Using the same structure as P1Introduction -->
+            <div class="school-images">
+                <div class="school-image-container">
+                    <div class="school-name">School X</div>
+                    {% if current_round == 1 %}
+                        <img src="{% static 'picture/practice_10.png' %}" class="school-image" alt="School X">
+                    {% elif current_round == 2 %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School X">
+                    {% else %}
+                        <img src="{% static 'picture/practice_unknown.png' %}" class="school-image" alt="School X">
+                    {% endif %}
+                </div>
+                <div class="school-image-container">
+                    <div class="school-name">School Y</div>
+                    {% if current_round == 1 %}
+                        <img src="{% static 'picture/practice_12_5.png' %}" class="school-image" alt="School Y">
+                    {% elif current_round == 2 %}
+                        <img src="{% static 'picture/practice_unknown.png' %}" class="school-image" alt="School Y">
+                    {% else %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School Y">
+                    {% endif %}
+                </div>
+                <div class="school-image-container">
+                    <div class="school-name">School Z</div>
+                    {% if current_round == 1 %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School Z">
+                    {% elif current_round == 2 %}
+                        <img src="{% static 'picture/practice_12_5.png' %}" class="school-image" alt="School Z">
+                    {% else %}
+                        <img src="{% static 'picture/practice_10.png' %}" class="school-image" alt="School Z">
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Decision Section - Using the same styling as SubmitPreference -->
+    <!-- Decision Section -->
     <div class="decision-card">
         <div class="decision-title">Your Decisions</div>
 

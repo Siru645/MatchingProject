@@ -1,11 +1,13 @@
 {{ block style }}
    <link rel="stylesheet" type="text/css" href="{{ static 'global/global_style.css' }}"/>
+
 {{ endblock }}
 
 {{ block title }}
-    <div class="narrow-body">
-        Part 1: School comparison <span style="background-color: #fff8e6;">(2 rounds)</span>
+    <div class="narrow-body" style="text-align: center;">
+        Part 1 Decision Tasks <span style="background-color: yellow;">(2 rounds)</span>
     </div>
+
 {{ endblock }}
 
 {{ block content }}
@@ -13,77 +15,102 @@
 
 <div class="instructions-subheading">What You’ll Do</div>
     <p>
-        In each round, you'll see a table showing three schools (X, Y, and Z). Each school offers different chances to win money.
-        You'll answer three simple questions comparing these schools.
+        In each round, you'll be offered three school options (X, Y, and Z). Each option offers different chances to win money.
+        You'll be asked to compare them by answering three questions.
     </p>
 
-<div class="instructions-subheading">How Schools Determine Your Payment</div>
+<div class="instructions-subheading">How a School Option Pays</div>
     <ul>
-        <li>Each school represents a container with 10 balls inside</li>
-        <li>Each ball has a dollar amount written on it</li>
-        <li>Your payment is determined by drawing ONE ball from the school's container</li>
-        <li>You can examine all containers after the experiment</li>
+        <li>For each school there is an container with 10 balls inside</li>
+        <li>Each ball has a $ amount written on it</li>
+        <li>ONE ball will be randomly drawn from the school's container</li>
+        <li>The payoff is the $ amount on the drawn ball </li>
     </ul>
     <p> </p>
-<div class="instructions-subheading">An Example of School Payoff Table</div>
-    <p> </p>
-    <table class="lottery-table">
-        <colgroup>
-            <col style="width: 32%;">
-            <col style="width: 27%;">
-            <col style="width: 20.5%;">
-            <col style="width: 20.5%;">
-        </colgroup>
-        <tr>
-            <th>Ball number</th>
-            <th>1--4</th>
-            <th>5--7</th>
-            <th>8--10</th>
-        </tr>
-        <tr>
-            <td>School X</td>
-            <td>$18</td>
-            <td colspan="2">$8</td>
-        </tr>
-        <tr>
-            <td>School Y</td>
-            <td colspan="3">$18 or $8</td>
-        </tr>
-        <tr>
-            <td>School Z</td>
-            <td colspan="2">$15</td>
-            <td>$8</td>
-        </tr>
-    </table>
 
-    <div class="instructions">
-        <b>The school payoff table says:</b>
-        <ul class="remember-list">
-            <li>School X: one ball will be drawn from the container containing 4 balls labeled $18 and 6 balls labeled $8 </li>
-            <li>School Y: one ball will be drawn from the container containing some balls labeled $18 and some labeled $8</li>
-            <li>School Z: one ball will be drawn from the container containing 7 balls labeled $15 and 3 balls labeled $8</li>
-        </ul>
+
+<!-- Replace your current "An Example of School Options" section with this -->
+<div class="instructions-subheading">An Example of School Options</div>
+<p> </p>
+<div class="school-display-container">
+    <!-- Left side: Table -->
+    <div class="table-container">
+        <table class="lottery-table">
+            <tr>
+                <th rowspan="2" style="width: 20%;">School</th>
+                <th colspan="3">Ball number</th>
+            </tr>
+            <tr>
+                <th style="width: 32%;">1--4</th>
+                <th style="width: 24%;">5--7</th>
+                <th style="width: 24%;">8--10</th>
+            </tr>
+            <tr>
+                <td>X</td>
+                <td>$15</td>
+                <td colspan="2">$5</td>
+            </tr>
+            <tr>
+                <td>Y</td>
+                <td colspan="3">$15 or $5</td>
+            </tr>
+            <tr>
+                <td>Z</td>
+                <td colspan="2">$12</td>
+                <td>$5</td>
+            </tr>
+        </table>
     </div>
+
+    <!-- Right side: Images -->
+    <div class="school-images">
+        <div class="school-image-container">
+            <div class="school-name">School X</div>
+            <img src="{{ static 'picture/practice_15_5.png' }}" alt="School X" class="school-image">
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Y</div>
+            <img src="{{ static 'picture/practice_unknown.png' }}" alt="School Y" class="school-image">
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Z</div>
+            <img src="{{ static 'picture/practice_12_5.png' }}" alt="School Z" class="school-image">
+        </div>
+    </div>
+</div>
+
+<!-- Keep the existing summary text -->
+<div class="instructions">
+    <b>Reminder:</b>
+    <ul class="remember-list">
+        <li>School X: 4 balls pay $15 each, 6 balls pay $5 each</li>
+        <li>School Y: each ball pays $15 or $5, but the mix is not shown</li>
+        <li>School Z: 7 balls pay $12 each, 3 balls pay $5 each</li>
+    </ul>
+</div>
 
 <div class="instructions-subheading">Your Task in Each Round</div>
 
-    <p> Compare schools in pairs by answering three questions, here is an example question: </p>
-    <img src="{{ static 'picture_video/instruction_example.png'}}"
+    <p> Compare schools in pairs, here is an example question: </p>
+    <img src="{{ static 'picture/instruction_example.png'}}"
         width='28%'/>
     <p></p>
 
 <div class="instructions-subheading">How You Get Paid</div>
 
-    <p> If one round of Part 1 is selected for payment:
-         <br> 1. ONE of your answers will be randomly chosen
-         <br> 2. Your answer determines your payment:
-    </p>
-    <ul style="margin-top: -15px;">
-        <li> If you chose "better than", you will be paid based on the school you selected as better.
-        For instance, if your answer is "Z is better than X", you will be paid based on school Z.</li>
-        <li> If you chose 'cannot compare': At the end of the experiment,
-            you will be shown the choices of other participants who made definitive comparisons between these schools.
-            You will select one of their answers to determine your payment.</li>
+    <ul>
+        <li>If you chose "better than", and this decision is randomly selected for payment:
+            <ul>
+                <li>You will be paid based on the school you identified as better.</li>
+                <li>Example: if the chosen answer is "Z is better than X", you will be paid based on school Z.</li>
+            </ul>
+        </li>
+        <li>If you chose "cannot compare", and this decision is randomly selected for payment:
+            <ul>
+                <li>At the end of the experiment you will be offered to select among participants who chose "better than" answers.</li>
+                <li>Your will be paid based on the school picked by the participant you choose.</li>
+            </ul>
+        </li>
     </ul>
 
 <div class="next-button">{{ next_button }}</div>
