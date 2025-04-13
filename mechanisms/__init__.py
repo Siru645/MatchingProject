@@ -9,6 +9,7 @@ doc = """
 mechanisms for pairwise comparison submission with one list
 """
 
+
 class C(BaseConstants):
     NAME_IN_URL = 'mechanisms'
     PLAYERS_PER_GROUP = 3
@@ -46,39 +47,105 @@ class C(BaseConstants):
         }
     }
 
+    # Table order mapping based on table_order_group
+    # Group 1: Original order
+    # Group 2: Reversed order (First half ⟷ Second half)
+    TABLE_ORDER = {
+        1: {  # Original order
+            'first_half': {  # Rounds 1-3
+                1: 'Table1',
+                2: 'Table2',
+                3: 'Table3'
+            },
+            'second_half': {  # Rounds 4-6
+                1: 'Table4',
+                2: 'Table5',
+                3: 'Table6'
+            }
+        },
+        2: {  # Reversed order
+            'first_half': {  # Rounds 1-3
+                1: 'Table4',
+                2: 'Table5',
+                3: 'Table6'
+            },
+            'second_half': {  # Rounds 4-6
+                1: 'Table1',
+                2: 'Table2',
+                3: 'Table3'
+            }
+        }
+    }
+
+
 def creating_session(self):
-    # Group players by type
+    # Get all players
     players = self.get_players()
 
-    # Store types from the first app
+    # Store types and table order groups from participant vars
     for p in players:
         p.participant_type = p.participant.vars.get('type')
+        p.table_order_group = p.participant.vars.get('table_order_group', 1)  # Default to 1 if not set
 
-    # Create a dictionary to organize players by type
-    players_by_type = {1: [], 2: [], 3: []}
+    # First, organize players by table order group
+    players_by_table_order = {1: [], 2: []}
 
-    # Sort players into buckets by type
     for p in players:
-        player_type = p.participant.vars.get('type')
-        players_by_type[player_type].append(p)
+        table_order = p.table_order_group
+        players_by_table_order[table_order].append(p)
 
-    # Shuffle each type group to randomize grouping each round
-    for type_group in players_by_type.values():
-        random.shuffle(type_group)
-
-    # Create new groups with one player from each type
+    # Group matrix that will hold all groups from both table order groups
     group_matrix = []
-    num_groups = len(players) // C.PLAYERS_PER_GROUP
 
-    for i in range(num_groups):
-        new_group = [
-            players_by_type[1].pop() if players_by_type[1] else None,
-            players_by_type[2].pop() if players_by_type[2] else None,
-            players_by_type[3].pop() if players_by_type[3] else None
-        ]
-        # Remove None values in case there are uneven numbers
-        new_group = [p for p in new_group if p is not None]
-        group_matrix.append(new_group)
+    # Process each table order group separately
+    for table_order, group_players in players_by_table_order.items():
+        # Skip empty groups
+        if not group_players:
+            continue
+
+        # Create a dictionary to organize players by type within this table order group
+        players_by_type = {1: [], 2: [], 3: []}
+
+        # Sort players into buckets by type
+        for p in group_players:
+            player_type = p.participant_type
+            players_by_type[player_type].append(p)
+
+        # Shuffle each type group to randomize grouping each round
+        for type_group in players_by_type.values():
+            random.shuffle(type_group)
+
+        # Calculate how many complete groups we can form from this table order group
+        # (a complete group needs one player of each type)
+        group_count = min(len(players_by_type[1]), len(players_by_type[2]), len(players_by_type[3]))
+
+        # Create new groups with one player from each type within this table order group
+        for i in range(group_count):
+            new_group = [
+                players_by_type[1].pop(),
+                players_by_type[2].pop(),
+                players_by_type[3].pop()
+            ]
+            group_matrix.append(new_group)
+
+        # Handle any remaining players (there might be some uneven distribution of types)
+        # Create groups with as many remaining types as possible
+        remaining_players = []
+        for type_list in players_by_type.values():
+            remaining_players.extend(type_list)
+
+        # If we have enough remaining players to form additional groups
+        while len(remaining_players) >= C.PLAYERS_PER_GROUP:
+            new_group = [remaining_players.pop() for _ in range(C.PLAYERS_PER_GROUP)]
+            group_matrix.append(new_group)
+
+        # Any leftover players are added to existing groups (if any exist)
+        if remaining_players and group_matrix:
+            for p in remaining_players:
+                # Add to smallest existing group
+                group_matrix[0].append(p)
+                # Sort groups by size for next iteration
+                group_matrix.sort(key=len)
 
     # Set the new group matrix
     self.set_group_matrix(group_matrix)
@@ -86,8 +153,8 @@ def creating_session(self):
     # Add shuffling of initial school order for each player in each round
     for p in self.get_players():
         # Assign student role based on type and round
-        if self.round_number <= C.NUM_ROUNDS*0.5:
-            # First two rounds
+        if self.round_number <= C.NUM_ROUNDS * 0.5:
+            # First half of rounds
             if p.participant_type == 1:
                 p.student_role = 'a'
             elif p.participant_type == 2:
@@ -95,7 +162,7 @@ def creating_session(self):
             else:  # type 3
                 p.student_role = 'c'
         else:
-            # Last two rounds
+            # Second half of rounds
             if p.participant_type == 1:
                 p.student_role = 'c'
             elif p.participant_type == 2:
@@ -153,6 +220,8 @@ class Group(BaseGroup):
 class Player(BasePlayer):
     # Store participant type
     participant_type = models.IntegerField()
+    # Store table order group
+    table_order_group = models.IntegerField()
     # Student role (a, b, or c)
     student_role = models.StringField()
     # Submitted preference
@@ -162,11 +231,11 @@ class Player(BasePlayer):
 
     # Define fields to store answers
     xy = models.StringField(choices=['X is better', 'Y is better'],
-                                   widget=widgets.RadioSelect)
+                            widget=widgets.RadioSelect)
     xz = models.StringField(choices=['X is better', 'Z is better'],
-                                   widget=widgets.RadioSelect)
+                            widget=widgets.RadioSelect)
     yz = models.StringField(choices=['Y is better', 'Z is better'],
-                                   widget=widgets.RadioSelect)
+                            widget=widgets.RadioSelect)
 
     # Add field for irrationality indicator
     irrational_indicator = models.IntegerField(initial=0)  # 0=rational, 1=cyclical
@@ -178,7 +247,6 @@ class Player(BasePlayer):
             ('Y is better', 'X is better', 'Z is better'),
         ]
 
-
         current_pattern = (self.xy, self.xz, self.yz)
         if current_pattern in cyclical_patterns:
             self.irrational_indicator = 1
@@ -187,28 +255,26 @@ class Player(BasePlayer):
 
     def get_table_name(self):
         participant_type = self.participant.vars.get('type')
+        table_order_group = self.participant.vars.get('table_order_group', 1)  # Default to 1 if not set
 
-        # First two rounds use preference app round 1 tables
-        if self.round_number <= C.NUM_ROUNDS*0.5:
-            if participant_type == 1:
-                return 'Table1'
-            elif participant_type == 2:
-                return 'Table2'
-            else:  # type 3
-                return 'Table3'
-        # Rounds 3 and 4 use preference app round 2 tables
-        else:
-            if participant_type == 1:
-                return 'Table4'
-            elif participant_type == 2:
-                return 'Table5'
-            else:  # type 3
-                return 'Table6'
+        # Determine if we're in the first or second half of rounds
+        half = 'first_half' if self.round_number <= C.NUM_ROUNDS * 0.5 else 'second_half'
 
+        # Get the table name based on table_order_group, half, and participant_type
+        return C.TABLE_ORDER[table_order_group][half][participant_type]
 
     def get_preference_round(self):
         """Returns which preference round to show data from"""
-        return 1 if self.round_number <= C.NUM_ROUNDS*0.5 else 2
+        # For group 1, this is unchanged
+        # For group 2, we need to flip the round reference
+        table_order_group = self.participant.vars.get('table_order_group', 1)
+
+        if table_order_group == 1:
+            # Original behavior
+            return 1 if self.round_number <= C.NUM_ROUNDS * 0.5 else 2
+        else:
+            # Reversed behavior for group 2
+            return 2 if self.round_number <= C.NUM_ROUNDS * 0.5 else 1
 
     def get_all_students_answers(self):
         """Returns answers for all students in the group"""
@@ -241,8 +307,8 @@ class Player(BasePlayer):
         # First round can't inherit
         if self.round_number == 1:
             return False
-        # Round 11 also starts fresh (no inheritance)
-        if self.round_number == C.NUM_ROUNDS*0.5+1:
+        # Round at the start of second half also starts fresh (no inheritance)
+        if self.round_number == C.NUM_ROUNDS * 0.5 + 1:
             return False
         # All other rounds should inherit from the previous round
         return True
@@ -259,6 +325,7 @@ class Player(BasePlayer):
                     'preference_lists': previous_player.preference_lists
                 }
         return None
+
 
 class Introduction(Page):
     @staticmethod
@@ -366,32 +433,6 @@ class WaitForGroupMembers(WaitPage):
             }
 
 
-class WaitForGroupMembers(WaitPage):
-    @staticmethod
-    def after_all_players_arrive(group: Group):
-        # Get all players in the group
-        players = group.get_players()
-
-        # Get the treatment from session config
-        treatment = group.session.config['treatment']
-
-        # Run the appropriate mechanism based on treatment
-        if treatment == 'TTC_O':
-            ttc_o(players)
-        elif treatment == 'DA_O':
-            da_o(players)
-        else:
-            # Default to TTC if treatment is not specified or unknown
-            ttc_o(players)
-
-        # Store the assigned school in participant vars for each player
-        for player in players:
-            # Store a direct reference for easier access
-            player.participant.vars[f'mechanisms_round{player.round_number}'] = {
-                'assigned_school': player.assigned_school
-            }
-
-
 class Results(Page):
     @staticmethod
     def vars_for_template(player: Player):
@@ -460,6 +501,7 @@ class WaitPage1(WaitPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+
 class FirstReminder(Page):
     @staticmethod
     def is_displayed(player: Player):
@@ -468,19 +510,23 @@ class FirstReminder(Page):
     @staticmethod
     def vars_for_template(player: Player):
         return {
-            'student_role': player.student_role
+            'student_role': player.student_role,
+            'table_order_group': player.table_order_group
         }
+
 
 class MidReminder(Page):
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS*0.5+1
+        return player.round_number == C.NUM_ROUNDS * 0.5 + 1
 
     @staticmethod
     def vars_for_template(player: Player):
         return {
-            'student_role': player.student_role
+            'student_role': player.student_role,
+            'table_order_group': player.table_order_group
         }
+
 
 page_sequence = [
     Introduction,

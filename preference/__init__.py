@@ -1,4 +1,4 @@
-#preference/__init__.py
+# preference/__init__.py
 from otree.api import *
 from .tables import TABLES
 import random
@@ -6,6 +6,7 @@ import random
 doc = """
 This file includes Part 1: two rounds of preference elicitation 
 """
+
 
 class C(BaseConstants):
     NAME_IN_URL = 'preference'
@@ -44,21 +45,53 @@ class C(BaseConstants):
         }
     }
 
+    # Table order mapping based on table_order_group
+    # Group 1: Original order
+    # Group 2: Reversed order (Round 1 ⟷ Round 2)
+    TABLE_ORDER = {
+        1: {  # Original order
+            1: {  # Round 1
+                1: 'Table1',
+                2: 'Table2',
+                3: 'Table3'
+            },
+            2: {  # Round 2
+                1: 'Table4',
+                2: 'Table5',
+                3: 'Table6'
+            }
+        },
+        2: {  # Reversed order
+            1: {  # Round 1
+                1: 'Table4',
+                2: 'Table5',
+                3: 'Table6'
+            },
+            2: {  # Round 2
+                1: 'Table1',
+                2: 'Table2',
+                3: 'Table3'
+            }
+        }
+    }
+
+
 class Subsession(BaseSubsession):
     pass
+
 
 class Group(BaseGroup):
     pass
 
-class Player(BasePlayer):
 
+class Player(BasePlayer):
     # Define fields to store answers
     xy = models.StringField(choices=['X is better', 'Y is better', 'Cannot compare the two'],
-                                   widget=widgets.RadioSelect,)
+                            widget=widgets.RadioSelect, )
     xz = models.StringField(choices=['X is better', 'Z is better', 'Cannot compare the two'],
-                                   widget=widgets.RadioSelect,)
+                            widget=widgets.RadioSelect, )
     yz = models.StringField(choices=['Y is better', 'Z is better', 'Cannot compare the two'],
-                                   widget=widgets.RadioSelect,)
+                            widget=widgets.RadioSelect, )
 
     # Add field for irrationality indicator
     irrational_indicator = models.IntegerField(initial=0)  # 0=rational, 1=cyclical, 2=intransitive
@@ -96,28 +129,13 @@ class PrefElicitation(Page):
 
     @staticmethod
     def vars_for_template(player: Player):
-
         participant_type = player.participant.vars.get('type')
+        table_order_group = player.participant.vars.get('table_order_group', 1)  # Default to group 1 if not set
         current_round = player.round_number
 
-        # Determine which table to show
-        if current_round == 1:
-            if participant_type == 1:
-                table_name = 'Table1'
-            elif participant_type == 2:
-                table_name = 'Table2'
-            else:
-                table_name = 'Table3'
-        else:
-            if participant_type == 1:
-                table_name = 'Table4'
-            elif participant_type == 2:
-                table_name = 'Table5'
-            else:
-                table_name = 'Table6'
-
+        # Determine which table to show based on table_order_group, type, and round
+        table_name = C.TABLE_ORDER[table_order_group][current_round][participant_type]
         table_data = TABLES[table_name]
-
 
         return {
             'table_data': table_data,
@@ -141,11 +159,14 @@ class PrefElicitation(Page):
             'yz': player.yz
         }
 
+
 class WaitPage1(WaitPage):
     title_text = "Please wait"
     body_text = "Waiting for other participants to complete."
+
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 2
+
 
 page_sequence = [PrefElicitation, WaitPage1]
