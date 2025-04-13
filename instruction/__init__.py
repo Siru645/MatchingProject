@@ -172,5 +172,5 @@ class BreakPage(Page):
     pass
 
 
-#page_sequence = [Consent, Welcome, P1Introduction, ComprehensionCheck, WaitPage1, BreakPage]
-page_sequence = [Welcome,]
+page_sequence = [Consent, Welcome, P1Introduction, ComprehensionCheck, WaitPage1, BreakPage]
+#page_sequence = [Welcome,]
