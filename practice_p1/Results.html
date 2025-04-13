@@ -38,7 +38,7 @@
             {% if "Cannot compare" in answer %}
             <div class="previous-answers-notice">
                 <p class="reminder-text"><strong>Note:</strong> Since you chose "Cannot compare", in the real experiment,
-                you would be offered to select among participants who chose "better than" answers at the end of the experiment.
+                you would be offered to select among participants who chose "is better" answers at the end of the experiment.
                 However, for this practice round, {{ selected_school }} is randomly selected to determine your payment.</p>
             </div>
             {% endif %}
@@ -56,7 +56,7 @@
                 {% elif "each ball pays $15 or $5 but the mix is not shown" in lottery_description %}
                     <img src="{% static 'picture/ball_15.png' %}" class="result-ball" alt="Ball with $15">
                 {% elif "pays $10 for sure" in lottery_description %}
-                    <img src="{% static 'picture/practice_10.png' %}" class="result-ball" alt="Ball with $10">
+                    <img src="{% static 'picture/ball_10.png' %}" class="result-ball" alt="Ball with $10">
                 {% endif %}
             </div>
 
