@@ -11,7 +11,7 @@ class C(BaseConstants):
     NAME_IN_URL = 'survey_payment'
     PLAYERS_PER_GROUP = None
     P1ROUNDS = 2
-    P2ROUNDS = 6
+    P2ROUNDS = 4
     NUM_ROUNDS = 1
     ADMIN_PASSWORD = '2025.2025'
     TABLE_INSTRUCTIONS = {
@@ -176,6 +176,9 @@ class Player(BasePlayer):
     total_payment = models.CurrencyField()  # To store payment_amount + participation_fee
     payment_calculation_method = models.StringField()
     payment_source_participant = models.StringField()
+    first_proportion = models.IntegerField()
+    second_proportion = models.IntegerField()
+    total_definitive_choices = models.IntegerField()
 
     proportion_choice = models.StringField(
         choices=[
@@ -189,20 +192,29 @@ class Player(BasePlayer):
 
     def set_payment_choice(self):
         if not self.participant.vars.get('payment_set', False):
-            app_choices = ['preference', 'mechanisms']
-            self.payment_app = random.choice(app_choices)
+            # Choose from all rounds with equal probability
+            total_rounds = C.P1ROUNDS + C.P2ROUNDS
+            chosen_round = random.randint(1, total_rounds)
+
+            # Determine which app the chosen round belongs to
+            if chosen_round <= C.P1ROUNDS:
+                self.payment_app = 'preference'
+                self.payment_round = chosen_round
+            else:
+                self.payment_app = 'mechanisms'
+                self.payment_round = chosen_round - C.P1ROUNDS
+
             self.participant.vars['payment_app'] = self.payment_app
 
             if self.payment_app == 'preference':
-                self.payment_round = random.randint(1, C.P1ROUNDS)
                 pref_answers = self.participant.vars.get(f'preference_{self.payment_round}', {})
                 comparison_choices = ['xy', 'xz', 'yz']
                 self.payment_comparison = random.choice(comparison_choices)
                 chosen_answer = pref_answers.get(self.payment_comparison, '')
                 self.process_preference_payment(chosen_answer)
             else:
-                self.payment_round = random.randint(1, C.P2ROUNDS)
                 mech_round_data = self.participant.vars.get(f'mechanisms_round{self.payment_round}', {})
+                # Rest of the mechanisms logic remains the same
                 assigned_school = mech_round_data.get('assigned_school', '')
                 if not assigned_school and 'mechanisms_data' in self.participant.vars:
                     if self.payment_round in self.participant.vars['mechanisms_data']:
@@ -565,6 +577,29 @@ class ProportionChoice(Page):
         player.payment_choice = player.proportion_choice
         player.set_payment_description()  # Update payment description based on new choice
         player.payment_calculation_method = 'proportion_choice'
+
+        # Calculate and store proportions
+        comparison_map = {'xy': ['X', 'Y'], 'xz': ['X', 'Z'], 'yz': ['Y', 'Z']}
+        schools = comparison_map.get(player.payment_comparison, ['X', 'Y'])
+        first_school = schools[0]
+        second_school = schools[1]
+
+        # Get table name
+        participant_type = player.participant.vars.get('type')
+        if player.payment_round == 1:
+            table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+        else:
+            table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+
+        # Get lottery descriptions
+        first_lottery = C.TABLE_INSTRUCTIONS[table_name].get(first_school, '')
+        second_lottery = C.TABLE_INSTRUCTIONS[table_name].get(second_school, '')
+
+        # Calculate proportions and save them
+        proportions = player.calculate_lottery_proportions(first_lottery, second_lottery)
+        player.first_proportion = proportions['first_proportion']
+        player.second_proportion = proportions['second_proportion']
+        player.total_definitive_choices = proportions['total_definitive']
 
 class ExperimenterPage(Page):
     form_model = 'player'
