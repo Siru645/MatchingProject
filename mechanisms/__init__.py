@@ -285,16 +285,9 @@ class Player(BasePlayer):
 
     def get_preference_round(self):
         """Returns which preference round to show data from"""
-        # For group 1, this is unchanged
-        # For group 2, we need to flip the round reference
-        table_order_group = self.participant.vars.get('table_order_group', 1)
-
-        if table_order_group == 1:
-            # Original behavior
-            return 1 if self.round_number <= C.NUM_ROUNDS * 0.5 else 2
-        else:
-            # Reversed behavior for group 2
-            return 2 if self.round_number <= C.NUM_ROUNDS * 0.5 else 1
+        # Always show preference round 1 for first half of mechanisms rounds
+        # and preference round 2 for second half, regardless of table_order_group
+        return 1 if self.round_number <= C.NUM_ROUNDS * 0.5 else 2
 
     def get_all_students_answers(self):
         """Returns answers for all students in the group"""
