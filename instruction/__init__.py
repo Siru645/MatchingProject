@@ -14,7 +14,7 @@ class C(BaseConstants):
     NUM_TYPES = 3
     CORRECT_ANSWERS = {
         'q1': 'School Z',
-        'q2': 'Selecting among participants who chose "better than" answers',
+        'q2': 'Selecting among participants who chose "is better" answers',
         'q3': 'each ball pays $12 or $6, but the mix is not shown',
         'q4': '7 balls pay $10 each, 3 balls pay $5 each',
     }
@@ -111,13 +111,13 @@ class Player(BasePlayer):
     # Questions remain in fixed order
     q1 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Selecting among participants who chose "better than" answers'],
+                 'Selecting among participants who chose "is better" answers'],
         widget=widgets.RadioSelect
     )
 
     q2 = models.StringField(
         choices=['School X', 'School Y', 'School Z',
-                 'Selecting among participants who chose "better than" answers'],
+                 'Selecting among participants who chose "is better" answers'],
         widget=widgets.RadioSelect
     )
 
