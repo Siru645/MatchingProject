@@ -250,6 +250,14 @@ class BreakPage(Page):
         return player.round_number == 3
 
 
+# page_sequence = [
+#     PrefElicitation,
+#     DrawingSimulation,
+#     Results,
+#     WaitForAllPlayers,
+#     BreakPage
+# ]
+
 page_sequence = [
     PrefElicitation,
     DrawingSimulation,

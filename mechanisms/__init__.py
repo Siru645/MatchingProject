@@ -150,25 +150,45 @@ def creating_session(self):
     # Set the new group matrix
     self.set_group_matrix(group_matrix)
 
-    # Add shuffling of initial school order for each player in each round
+    # Updated student role assignment with mirrored roles for group 2
     for p in self.get_players():
-        # Assign student role based on type and round
-        if self.round_number <= C.NUM_ROUNDS * 0.5:
-            # First half of rounds
-            if p.participant_type == 1:
-                p.student_role = 'a'
-            elif p.participant_type == 2:
-                p.student_role = 'b'
-            else:  # type 3
-                p.student_role = 'c'
+        # Assign student role based on participant type, table order group, and round
+        if p.table_order_group == 1:
+            # Original role assignment (group 1)
+            if self.round_number <= C.NUM_ROUNDS * 0.5:
+                # First half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'a'
+                elif p.participant_type == 2:
+                    p.student_role = 'b'
+                else:  # type 3
+                    p.student_role = 'c'
+            else:
+                # Second half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'c'
+                elif p.participant_type == 2:
+                    p.student_role = 'a'
+                else:  # type 3
+                    p.student_role = 'b'
         else:
-            # Second half of rounds
-            if p.participant_type == 1:
-                p.student_role = 'c'
-            elif p.participant_type == 2:
-                p.student_role = 'a'
-            else:  # type 3
-                p.student_role = 'b'
+            # Mirrored role assignment (group 2)
+            if self.round_number <= C.NUM_ROUNDS * 0.5:
+                # First half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'c'
+                elif p.participant_type == 2:
+                    p.student_role = 'a'
+                else:  # type 3
+                    p.student_role = 'b'
+            else:
+                # Second half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'a'
+                elif p.participant_type == 2:
+                    p.student_role = 'b'
+                else:  # type 3
+                    p.student_role = 'c'
 
 
 def run_matching_mechanism(players, mechanism):
@@ -414,7 +434,7 @@ class WaitForGroupMembers(WaitPage):
         players = group.get_players()
 
         # Get the treatment from session config
-        treatment = group.session.config['treatment']
+        treatment = group.session.config.get('treatment')
 
         # Run the appropriate mechanism based on treatment
         if treatment == 'TTC_O':
@@ -422,7 +442,8 @@ class WaitForGroupMembers(WaitPage):
         elif treatment == 'DA_O':
             da_o(players)
         else:
-            # Default to TTC if treatment is not specified or unknown
+            # Warning for unknown treatment
+            print(f"WARNING: Unknown treatment '{treatment}'. Defaulting to TTC_O.")
             ttc_o(players)
 
         # Store the assigned school in participant vars for each player
@@ -431,6 +452,8 @@ class WaitForGroupMembers(WaitPage):
             player.participant.vars[f'mechanisms_round{player.round_number}'] = {
                 'assigned_school': player.assigned_school
             }
+            # Print assignment for debugging
+            print(f"Player {player.id_in_group} (role {player.student_role}): assigned to {player.assigned_school}")
 
 
 class Results(Page):
@@ -446,6 +469,9 @@ class Results(Page):
             player_table_name = p.get_table_name()
             player_table_instructions = C.TABLE_INSTRUCTIONS[player_table_name]
 
+            # Ensure assigned_school exists
+            assigned_school = p.assigned_school or "No match"
+
             # Pre-process the preference list into a list of schools
             preference_list_array = []
             if p.preference_lists:
@@ -455,7 +481,7 @@ class Results(Page):
             formatted_preferences = []
             for i, school in enumerate(preference_list_array):
                 # Apply highlighting class if this is the assigned school
-                if school == p.assigned_school:
+                if school == assigned_school:
                     formatted_school = f'<span class="school-preference highlighted-school">{school}</span>'
                 else:
                     formatted_school = f'<span class="school-preference">{school}</span>'
@@ -468,14 +494,19 @@ class Results(Page):
 
             formatted_preferences_html = ''.join(formatted_preferences)
 
+            # Get school details with defensive check
+            school_details = "No details available"
+            if assigned_school in player_table_instructions:
+                school_details = player_table_instructions[assigned_school]
+
             player_info = {
                 'id': p.id_in_group,
-                'student_role': p.student_role,
-                'assigned_school': p.assigned_school,
+                'student_role': p.student_role or 'Unknown',  # Add defensive check
+                'assigned_school': assigned_school,
                 'preference_list_array': preference_list_array,
                 'formatted_preferences_html': formatted_preferences_html,
                 'is_you': p.id_in_group == player.id_in_group,
-                'school_details': player_table_instructions[p.assigned_school],
+                'school_details': school_details,
                 'table_name': player_table_name
             }
             players_with_details.append(player_info)
@@ -483,16 +514,24 @@ class Results(Page):
         # Get your own table instructions and school details
         your_table_name = player.get_table_name()
         your_table_instructions = C.TABLE_INSTRUCTIONS[your_table_name]
-        your_school_details = your_table_instructions[player.assigned_school]
+
+        # Ensure assigned_school exists
+        assigned_school = player.assigned_school or "No match"
+
+        # Get school details with defensive check
+        your_school_details = "No details available"
+        if assigned_school in your_table_instructions:
+            your_school_details = your_table_instructions[assigned_school]
 
         # Create a dictionary for the template
         return {
-            'assigned_school': player.assigned_school,
+            'assigned_school': assigned_school,
             'round_number': player.round_number,
-            'student_role': player.student_role,
+            'student_role': player.student_role or 'Unknown',  # Add defensive check
             'your_school_details': your_school_details,
             'players_with_details': players_with_details,
-            'table_name': your_table_name
+            'table_name': your_table_name,
+            'C': C  # Add this line to pass constants to the template
         }
 
 
@@ -510,8 +549,8 @@ class FirstReminder(Page):
     @staticmethod
     def vars_for_template(player: Player):
         return {
-            'student_role': player.student_role,
-            'table_order_group': player.table_order_group
+            'student_role': player.student_role or 'Unknown',  # Add defensive check
+            'table_order_group': player.table_order_group or 1  # Add defensive check
         }
 
 
@@ -523,8 +562,8 @@ class MidReminder(Page):
     @staticmethod
     def vars_for_template(player: Player):
         return {
-            'student_role': player.student_role,
-            'table_order_group': player.table_order_group
+            'student_role': player.student_role or 'Unknown',  # Add defensive check
+            'table_order_group': player.table_order_group or 1  # Add defensive check
         }
 
 

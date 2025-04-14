@@ -155,25 +155,45 @@ def creating_session(self):
     # Set the new group matrix
     self.set_group_matrix(group_matrix)
 
-    # Add shuffling of initial school order for each player in each round
+    # Updated student role assignment with mirrored roles for group 2
     for p in self.get_players():
-        # Assign student role based on type and round
-        if self.round_number <= C.NUM_ROUNDS * 0.5:
-            # First half of rounds
-            if p.participant_type == 1:
-                p.student_role = 'a'
-            elif p.participant_type == 2:
-                p.student_role = 'b'
-            else:  # type 3
-                p.student_role = 'c'
+        # Assign student role based on participant type, table order group, and round
+        if p.table_order_group == 1:
+            # Original role assignment (group 1)
+            if self.round_number <= C.NUM_ROUNDS * 0.5:
+                # First half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'a'
+                elif p.participant_type == 2:
+                    p.student_role = 'b'
+                else:  # type 3
+                    p.student_role = 'c'
+            else:
+                # Second half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'c'
+                elif p.participant_type == 2:
+                    p.student_role = 'a'
+                else:  # type 3
+                    p.student_role = 'b'
         else:
-            # Second half of rounds
-            if p.participant_type == 1:
-                p.student_role = 'c'
-            elif p.participant_type == 2:
-                p.student_role = 'a'
-            else:  # type 3
-                p.student_role = 'b'
+            # Mirrored role assignment (group 2)
+            if self.round_number <= C.NUM_ROUNDS * 0.5:
+                # First half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'c'
+                elif p.participant_type == 2:
+                    p.student_role = 'a'
+                else:  # type 3
+                    p.student_role = 'b'
+            else:
+                # Second half of rounds
+                if p.participant_type == 1:
+                    p.student_role = 'a'
+                elif p.participant_type == 2:
+                    p.student_role = 'b'
+                else:  # type 3
+                    p.student_role = 'c'
 
 
 def run_matching_mechanism(players, mechanism, treatment):
@@ -707,29 +727,7 @@ class Player(BasePlayer):
         else:
             self.irrational_indicator = 0
 
-    def get_table_name(self):
-        participant_type = self.participant.vars.get('type')
 
-        # First two rounds use preference app round 1 tables
-        if self.round_number <= 2:
-            if participant_type == 1:
-                return 'Table1'
-            elif participant_type == 2:
-                return 'Table2'
-            else:  # type 3
-                return 'Table3'
-        # Rounds 3 and 4 use preference app round 2 tables
-        else:
-            if participant_type == 1:
-                return 'Table4'
-            elif participant_type == 2:
-                return 'Table5'
-            else:  # type 3
-                return 'Table6'
-
-    def get_preference_round(self):
-        """Returns which preference round to show data from"""
-        return 1 if self.round_number <= C.NUM_ROUNDS * 0.5 else 2
 
     def get_all_students_answers(self):
         """Returns answers for all students in the group"""
@@ -995,7 +993,8 @@ class Results(Page):
             'student_role': player.student_role or 'Unknown',  # Add defensive check
             'your_school_details': your_school_details,
             'players_with_details': players_with_details,
-            'table_name': your_table_name
+            'table_name': your_table_name,
+            'C': C  # Add this line to pass constants to the template
         }
 
 class WaitPage1(WaitPage):

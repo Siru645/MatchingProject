@@ -17,13 +17,13 @@ SESSION_CONFIGS = [
     ),
     dict(
         name='TTC_One',
-        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms', 'survey_payment'],
+        app_sequence=['instruction', 'preference', 'mechanisms', 'survey_payment'],
         num_demo_participants=12,
         treatment='TTC_O'
     ),
     dict(
         name='TTC_Pairwise',
-        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
+        app_sequence=['instruction', 'preference', 'mechanisms_p', 'survey_payment'],
         num_demo_participants=12,
         treatment='TTC_P'
     )

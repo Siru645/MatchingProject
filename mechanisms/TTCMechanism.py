@@ -68,21 +68,26 @@ def Update(JASt, JASch, StPrefs, SchPrefs, ResStud):
     return (StPrefs, SchPrefs, ResStud)
 
 
+import copy
+
+
 def TTC(StPrefs, SchPrefs):
-    """
-    Runs the TTC algorithm.
-    Returns a dictionary of student assignments.
-    """
+    # Create deep copies of input dictionaries
+    StPrefs_copy = copy.deepcopy(StPrefs)
+    SchPrefs_copy = copy.deepcopy(SchPrefs)
+
     stop = 0
     ResStud = {}  # Dictionary to store final assignments
     while stop == 0:
-        if not StPrefs:  # If no students are left, stop
+        if not StPrefs_copy:  # If no students are left, stop
             stop = 1
             break
-        i = list(StPrefs.keys())[0]  # Start with the first student
-        Chain = FindCycle(i, StPrefs, SchPrefs)  # Find a cycle
-        [JASt, JASch, ResStud] = ProcessCycle(Chain, StPrefs, SchPrefs, ResStud)  # Process the cycle
-        [StPrefs, SchPrefs, ResStud] = Update(JASt, JASch, StPrefs, SchPrefs, ResStud)  # Update preferences
+        i = list(StPrefs_copy.keys())[0]  # Start with the first student
+        Chain = FindCycle(i, StPrefs_copy, SchPrefs_copy)  # Find a cycle
+        [JASt, JASch, ResStud] = ProcessCycle(Chain, StPrefs_copy, SchPrefs_copy, ResStud)  # Process the cycle
+        [StPrefs_copy, SchPrefs_copy, ResStud] = Update(JASt, JASch, StPrefs_copy, SchPrefs_copy,
+                                                        ResStud)  # Update preferences
 
-    print(ResStud)
+    # Remove debug print statement
+    # print(ResStud)
     return ResStud

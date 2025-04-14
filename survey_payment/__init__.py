@@ -368,11 +368,11 @@ class Player(BasePlayer):
             if 'pays $15 for sure' in self.payment_description:
                 self.payment_amount = cu(15)
             elif '4 balls pay $18 each, 6 balls pay $8 each' in self.payment_description:
-                self.payment_amount = cu(session.vars.get('risky_lottery46_result', 18))
+                self.payment_amount = cu(session.vars.get('risky_lottery46_result', 8))
             elif '7 balls pay $15 each, 3 balls pay $8 each' in self.payment_description:
-                self.payment_amount = cu(session.vars.get('risky_lottery73_result', 15))
+                self.payment_amount = cu(session.vars.get('risky_lottery73_result', 8))
             elif 'each ball pays $18 or $8, but the mix is not shown' in self.payment_description:
-                self.payment_amount = cu(session.vars.get('ambiguous_lottery_result', 18))
+                self.payment_amount = cu(session.vars.get('ambiguous_lottery_result', 8))
             else:
                 self.payment_amount = cu(5)
         else:
@@ -646,16 +646,6 @@ class ThankYou(Page):
             'total_payment': player.total_payment
         }
 
-
-# page_sequence = [
-#     SurveyInstructions,
-#     Survey,
-#     RoundSelection,
-#     ProportionChoice,  # New page added here
-#     ExperimenterPage,
-#     FinalPayment,
-#     ThankYou
-# ]
 
 page_sequence = [
     SurveyInstructions,

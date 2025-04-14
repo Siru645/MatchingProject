@@ -209,7 +209,7 @@
       <div class="instructions-subheading">Here's how others chose between these options:</div>
 
       <div class="school-section">
-         <div class="school-header">School {{ first_school }}</div>
+         <div class="school-header">School {{ first_school }} is better</div>
          <div class="proportion-bar">
             <div class="proportion-fill" style="width: {{ first_proportion }}%;"></div>
             <div class="proportion-text">{{ first_proportion }}%</div>
@@ -217,7 +217,7 @@
       </div>
 
       <div class="school-section">
-         <div class="school-header">School {{ second_school }}</div>
+         <div class="school-header">School {{ second_school }} is better</div>
          <div class="proportion-bar">
             <div class="proportion-fill" style="width: {{ second_proportion }}%;"></div>
             <div class="proportion-text">{{ second_proportion }}%</div>
@@ -260,27 +260,20 @@
 
 <script>
    // Ensure that when our custom radio buttons are clicked,
-   // the hidden original form field is updated
-   document.addEventListener('DOMContentLoaded', function() {
-      // Get our custom radio buttons
-      const customRadios = document.querySelectorAll('.custom-form-field input[type="radio"]');
+// Simplified script that updates hidden fields
+document.addEventListener('DOMContentLoaded', function() {
+    // The form will submit correctly without any custom script
+    // since all radio buttons have the same name="proportion_choice"
 
-      // Get the original hidden field (you might need to adjust this selector)
-      const originalRadios = document.querySelectorAll('input[name="proportion_choice"]:not(.custom-form-field input)');
-
-      // Add event listeners to custom radios
-      customRadios.forEach(radio => {
-         radio.addEventListener('change', function() {
-            if (this.checked) {
-               // Find and check the corresponding original radio button
-               originalRadios.forEach(origRadio => {
-                  if (origRadio.value === this.value) {
-                     origRadio.checked = true;
-                  }
-               });
-            }
-         });
-      });
-   });
+    // You can remove the entire script, or keep this simplified version
+    // that ensures the form can be submitted even if there are hidden fields
+    document.querySelector('button[type="submit"]').addEventListener('click', function() {
+        const checkedRadio = document.querySelector('input[name="proportion_choice"]:checked');
+        if (!checkedRadio) {
+            alert('Please select an option before proceeding.');
+            return false;
+        }
+    });
+});
 </script>
 {{ endblock }}

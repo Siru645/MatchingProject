@@ -147,7 +147,7 @@
                 <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
             {% elif table_instructions.Z == '4 balls pay $18 each, 6 balls pay $8 each' %}
                 <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
-            {% elif table_instructions.Y == 'each ball pays $18 or $8, but the mix is not shown' %}
+            {% elif table_instructions.Z == 'each ball pays $18 or $8, but the mix is not shown' %}
                 <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
             {% endif %}
         </div>
@@ -191,7 +191,7 @@
             </div>
 
             <div class="preference-lists-container">
-                <div class="preference-lists-heading">Ranking(s) used in the matching <br>(favorite - 2nd favorite - 3rd favorite):</div>
+                <div class="preference-lists-heading">Ranking(s) used in the assignment <br>(favorite - 2nd favorite - 3rd favorite):</div>
                 <div id="preference-lists">
                 </div>
             </div>
@@ -396,7 +396,7 @@
             // Add note for cyclical cases
             const noteElement = document.createElement('div');
             noteElement.className = 'cyclical-note';
-            noteElement.innerHTML = 'Click on the ranking above to see alternative options';
+            noteElement.innerHTML = 'Click the blue bar to view different ranking options. When you\'re done choosing, click submit.';
             container.appendChild(noteElement);
         } else {
             // For non-cyclical cases, show all lists
