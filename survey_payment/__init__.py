@@ -13,7 +13,7 @@ class C(BaseConstants):
     P1ROUNDS = 2
     P2ROUNDS = 20
     NUM_ROUNDS = 1
-    ADMIN_PASSWORD = '2025.2025'
+    ADMIN_PASSWORD = 'l0.645456'
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'X': 'each ball pays $18 or $8, but the mix is not shown',
