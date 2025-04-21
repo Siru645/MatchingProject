@@ -1,0 +1,123 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+   <style>
+      /* Styles for the highlighted school */
+      .highlighted-school {
+          background-color: #b7eb8f !important; /* Brighter green background */
+          font-weight: bold !important;
+          padding: 3px 6px !important;
+          border-radius: 4px !important;
+          border: 1px solid #52c41a !important; /* Darker green border */
+          color: #135200 !important; /* Dark green text for contrast */
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important; /* Subtle shadow for depth */
+      }
+
+      /* Styles for the preference list container */
+      .preference-list {
+          margin-top: 10px;
+          padding: 10px;
+          background-color: #f5f5f5;
+          border-radius: 4px;
+          border: 1px solid #e8e8e8;
+      }
+
+      /* Styles for each school preference item */
+      .school-preference {
+          display: inline-block;
+          margin-right: 5px;
+          padding: 2px 6px;
+          border-radius: 3px;
+          background-color: #f9f9f9;
+          border: 1px solid #eeeeee;
+      }
+
+      /* Styles for the connector between schools */
+      .connector {
+          margin: 0 5px;
+          color: #888;
+      }
+
+      /* Style for selected list */
+      .selected-list {
+          font-weight: bold;
+          border-bottom: 2px solid #1890ff;
+      }
+
+      /* Styles for the note box */
+      .note-box {
+          background-color: #fffbe6; /* Light yellow background for the note */
+          padding: 8px 12px;
+          border-radius: 4px;
+          border: 1px solid #ffe58f;
+          margin-bottom: 15px;
+      }
+
+      /* Styles for your row highlight */
+      .you-row {
+          background-color: #f0f9ff;
+      }
+
+      /* Styles for the assigned school cell */
+      .assigned-school-cell {
+          font-weight: bold;
+      }
+   </style>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Part 2 Round {{ round_number }} Matching Results
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="result-container">
+
+        <div class="school-details">
+            <h4>Your Assignment Details:</h4>
+
+            <p>As <span class="student-role">Student {{ student_role }}</span>, you have been matched with
+            <span class="assigned-school">School {{ assigned_school }}</span>.
+             <br>If this round is randomly chosen at the end of the experiment:
+                one ball will be drawn from the container with
+                <strong>{{ your_school_details }}.</strong></p>
+        </div>
+
+        <div class="matching-summary">
+            <h4>Group Summary:</h4>
+            <div class="note-box">
+                <p class="help-text">The assignments are based on the rankings submitted by all students.</p>
+            </div>
+            <table class="matching-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Assigned School</th>
+                        <th>Rankings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in players_with_details %}
+                        <tr {% if p.is_you %}class="you-row"{% endif %}>
+                            <td>{{ p.student_role }} {% if p.is_you %}(You){% endif %}</td>
+                            <td class="assigned-school-cell">{{ p.assigned_school }}</td>
+                            <td>{{ p.formatted_preferences_html|safe }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if round_number < C.NUM_ROUNDS %}
+            <p><b>You will be grouped with different students in the next round.</b> Please click "Next" to proceed.</p>
+        {% else %}
+            <p>This completes all rounds of Part 2.</p>
+        {% endif %}
+    </div>
+
+    <div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

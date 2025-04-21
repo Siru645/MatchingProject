@@ -1,0 +1,50 @@
+{% load static %}
+
+{% block style %}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{% endblock %}
+
+{% block title %}
+    <div class="narrow-body">
+        Final Payment
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-body">
+    <div class="result-container">
+        {% if is_provisional %}
+            <div class="alert alert-warning">
+                <p><strong>Note:</strong> The ball drawings have not been conducted yet. This is provisional payment information.</p>
+            </div>
+        {% else %}
+            <div class="alert alert-success">
+                <p><strong>Note:</strong> The ball drawings have been conducted. This is your final payment.</p>
+            </div>
+        {% endif %}
+
+        <div class="school-details">
+            <h4>Round Selection</h4>
+
+            <p>Your payment is based on {{ app_display }} Round {{ round_number }} - {{ comparison_display }}.</p>
+
+            <p>You will be paid according to School {{ payment_choice }}: <strong>{{ payment_description }}.</strong></p>
+
+            {% if not is_provisional %}
+                <p><strong>Result:</strong> {{ lottery_result_details }}</p>
+                <div class="payment-box">
+                    <p><strong>School {{ payment_choice }} payment:</strong> {{ payment_amount }}</p>
+                    <p><strong>Participation fee:</strong> {{ participation_fee }}</p>
+                    <p class="total-payment"><strong>Total earnings:</strong> {{ total_payment }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="next-button">{% next_button %}</div>
+</div>
+
+<style>
+
+</style>
+{% endblock %}

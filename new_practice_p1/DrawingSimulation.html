@@ -1,0 +1,104 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+   <style>
+
+
+        /* Adjust the drawing container to match RoundSelection style */
+        .drawing-display-container .school-image-container {
+            flex: 0 0 45%;
+            max-width: 45%;
+        }
+
+        .drawing-display-container .bingo-container {
+            flex: 0 0 45%;
+            max-width: 45%;
+            text-align: center;
+        }
+
+        /* Make school image more proportional to spinner */
+        .drawing-display-container .school-image {
+            max-height: 180px;
+            width: auto;
+        }
+
+        .bingo-image {
+            max-height: 180px;
+            width: auto;
+            /* Animation removed */
+        }
+
+   </style>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Drawing a Ball - Practice Round {{ round_number }}
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <!-- Information Section styled similar to RoundSelection -->
+    <div class="result-container">
+        <div class="instructions-subheading" style="margin-bottom: 20px">Randomly Selected Question</div>
+
+        <p>The <strong>"{% if selected_comparison == 'xy' %}School X vs School Y{% elif selected_comparison == 'xz' %}School X vs School Z{% elif selected_comparison == 'yz' %}School Y vs School Z{% else %}{{ selected_comparison }}{% endif %}"</strong> question was randomly selected.</p>
+
+        <p><strong>Your answer:</strong> {{ answer }}</p>
+        <p><strong>School selected for payment:</strong> School {{ selected_school }} ({{ school_description }})</p>
+        {% if "Cannot compare" in answer %}
+        <div class="previous-answers-notice">
+            <p class="notice-text"><strong>Note:</strong> Since you chose "Cannot compare", in the real experiment,
+            you would be offered to select among participants who chose "is better" answers at the end of the experiment.
+            However, for this practice round, {{ selected_school }} is randomly selected to determine your payment.</p>
+        </div>
+        {% endif %}
+        <div class="instructions-subheading" style="margin-bottom: 20px">Drawing one ball from School {{ selected_school }}
+        </div>
+        <!-- Drawing Container -->
+        <div class="drawing-display-container school-display-container">
+            <!-- School Container -->
+            <div class="school-image-container" style="flex: 0 0 15%; max-width: 15%;">
+                {% if selected_school == 'X' %}
+                    {% if round_number == 1 %}
+                        <img src="{% static 'picture/practice_10.png' %}" class="school-image" alt="School X">
+                    {% elif round_number == 2 %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School X">
+                    {% else %}
+                        <img src="{% static 'picture/practice_unknown.png' %}" class="school-image" alt="School X">
+                    {% endif %}
+                {% elif selected_school == 'Y' %}
+                    {% if round_number == 1 %}
+                        <img src="{% static 'picture/practice_12_5.png' %}" class="school-image" alt="School Y">
+                    {% elif round_number == 2 %}
+                        <img src="{% static 'picture/practice_unknown.png' %}" class="school-image" alt="School Y">
+                    {% else %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School Y">
+                    {% endif %}
+                {% elif selected_school == 'Z' %}
+                    {% if round_number == 1 %}
+                        <img src="{% static 'picture/practice_15_5.png' %}" class="school-image" alt="School Z">
+                    {% elif round_number == 2 %}
+                        <img src="{% static 'picture/practice_12_5.png' %}" class="school-image" alt="School Z">
+                    {% else %}
+                        <img src="{% static 'picture/practice_10.png' %}" class="school-image" alt="School Z">
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Bingo Cage Container - Only show if not "$10 for sure" -->
+            {% if "pays $10 for sure" not in school_description %}
+            <div class="bingo-container">
+                <img src="{% static 'picture/bingo_cage.gif' %}" class="bingo-image" alt="Bingo Cage">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Continue to the result</button>
+    </div>
+</div>
+{{ endblock }}

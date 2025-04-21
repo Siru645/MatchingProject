@@ -201,7 +201,7 @@ class Player(BasePlayer):
                 self.payment_app = 'preference'
                 self.payment_round = chosen_round
             else:
-                self.payment_app = 'mechanisms'
+                self.payment_app = 'mechanisms_p'
                 self.payment_round = chosen_round - C.P1ROUNDS
 
             self.participant.vars['payment_app'] = self.payment_app
@@ -405,7 +405,7 @@ class Player(BasePlayer):
             # First try to get values from participant vars if payment has been set
             if self.participant.vars.get('payment_set', False):
                 # Get these from participant vars instead of setting defaults
-                self.payment_app = self.participant.vars.get('payment_app', 'mechanisms')
+                self.payment_app = self.participant.vars.get('payment_app', 'mechanisms_p')
                 self.payment_round = self.participant.vars.get('payment_round', 1)
                 self.payment_choice = self.participant.vars.get('payment_choice', 'Z')
                 # Only set description after retrieving existing values

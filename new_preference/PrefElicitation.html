@@ -1,0 +1,114 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        {{ page_title }}
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <!-- Information Section -->
+    <div class="information-section">
+
+        <!-- School Display Container with Table and Images -->
+        <div class="school-display-container">
+            <!-- Left side: Table -->
+            <div class="table-container">
+                <table class="lottery-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="width: {{ column_widths.0 }}">School</th>
+                            <th colspan="{% if headers|length > 3 %}3{% else %}2{% endif %}">Ball number</th>
+                        </tr>
+                        <tr>
+                            <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                            <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                            {% if headers|length > 3 %}
+                                <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.school }}</td>
+                                {% for cell in row.cells %}
+                                    <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Right side: Images -->
+            <div class="school-images">
+                <div class="school-image-container">
+                    <div class="school-name">School X</div>
+                    {% if table_instructions.X == 'each ball pays $18 or $8, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School X">
+                    {% elif table_instructions.X == 'each ball pays $15 or $10, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School X">
+                    {% elif table_instructions.X == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                        <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School X">
+                    {% elif table_instructions.X == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                        <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School X">
+                    {% endif %}
+                </div>
+                <div class="school-image-container">
+                    <div class="school-name">School Y</div>
+                    {% if table_instructions.Y == 'each ball pays $18 or $8, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School Y">
+                    {% elif table_instructions.Y == 'each ball pays $15 or $10, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School Y">
+                    {% elif table_instructions.Y == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                        <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School Y">
+                    {% elif table_instructions.Y == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                        <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School Y">
+                    {% endif %}
+                </div>
+                <div class="school-image-container">
+                    <div class="school-name">School Z</div>
+                    {% if table_instructions.Z == 'each ball pays $18 or $8, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School Z">
+                    {% elif table_instructions.Z == 'each ball pays $15 or $10, but the mix is not shown' %}
+                        <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School Z">
+                    {% elif table_instructions.Z == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                        <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School Z">
+                    {% elif table_instructions.Z == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                        <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School Z">
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Decision Section -->
+    <div class="decision-card">
+        <div class="decision-title">Your Decisions</div>
+
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools X vs Y:</div>
+            {{ form.xy }}
+        </div>
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools X vs Z:</div>
+            {{ form.xz }}
+        </div>
+        <div class="form-group">
+            <div class="questions-subheading">Compare Schools Y vs Z:</div>
+            {{ form.yz }}
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+</div>
+{{ endblock }}

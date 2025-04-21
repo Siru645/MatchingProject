@@ -1,0 +1,25 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        Thank You for Your Participation!
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="thank-you-container">
+        
+        <p>The experiment is now complete. Your payment has been recorded.</p>
+        
+        <p>Your total earnings: <strong>{{ total_payment }}</strong></p>
+        
+        <p>Please follow the researcher's instructions to receive your payment.</p>
+
+    </div>
+</div>
+{{ endblock }}

@@ -1,0 +1,567 @@
+{% load static %}
+
+{{ block scripts }}
+<script src="{% static 'otree/js/live.js' %}"></script>
+{{ endblock }}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+
+{{ endblock }}
+
+{{ block title }}
+    <div class="narrow-body">
+        {{ page_title }}
+    </div>
+{{ endblock }}
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="instructions-subheading">
+        You are <span class="student-role">Student {{ student_role }}</span>.
+    </div>
+
+    <button type="button" class="collapsible schools-priority-collapsible">Schools' priority orders over students (click to expand)</button>
+    <div class="content">
+
+        <strong>Schools rank students from the highest priority to the lowest priority.</strong>
+        <div class="school-priority-container">
+            <div class="school-priority-row">
+                <strong>School X:</strong>
+                <span class="priority-sequence">a-c-b</span>
+            </div>
+            <div class="school-priority-row">
+                <strong>School Y:</strong>
+                <span class="priority-sequence">b-a-c</span>
+            </div>
+            <div class="school-priority-row">
+                <strong>School Z:</strong>
+                <span class="priority-sequence">c-b-a</span>
+            </div>
+        </div>
+    </div>
+        <button type="button" class="collapsible answers-collapsible">Each group member's answers in Part 1 Round {{ preference_round }} (click to collapse)</button>
+        <div class="content">
+            <table class="answer-table">
+                <thead>
+                    <tr>
+                        <th>School pairs </th>
+                        <th class="{% if student_role == 'a' %}student-header-highlight{% endif %}">
+                            Student a{% if student_role == 'a' %} (You){% endif %}
+                        </th>
+                        <th class="{% if student_role == 'b' %}student-header-highlight{% endif %}">
+                            Student b{% if student_role == 'b' %} (You){% endif %}
+                        </th>
+                        <th class="{% if student_role == 'c' %}student-header-highlight{% endif %}">
+                            Student c{% if student_role == 'c' %} (You){% endif %}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>X vs Y</td>
+                        <td class="{% if student_role == 'a' %}student-column-highlight{% endif %}">{{ answer_data.a.xy }}</td>
+                        <td class="{% if student_role == 'b' %}student-column-highlight{% endif %}">{{ answer_data.b.xy }}</td>
+                        <td class="{% if student_role == 'c' %}student-column-highlight{% endif %}">{{ answer_data.c.xy }}</td>
+                    </tr>
+                    <tr>
+                        <td>X vs Z</td>
+                        <td class="{% if student_role == 'a' %}student-column-highlight{% endif %}">{{ answer_data.a.xz }}</td>
+                        <td class="{% if student_role == 'b' %}student-column-highlight{% endif %}">{{ answer_data.b.xz }}</td>
+                        <td class="{% if student_role == 'c' %}student-column-highlight{% endif %}">{{ answer_data.c.xz }}</td>
+                    </tr>
+                    <tr>
+                        <td>Y vs Z</td>
+                        <td class="{% if student_role == 'a' %}student-column-highlight{% endif %}">{{ answer_data.a.yz }}</td>
+                        <td class="{% if student_role == 'b' %}student-column-highlight{% endif %}">{{ answer_data.b.yz }}</td>
+                        <td class="{% if student_role == 'c' %}student-column-highlight{% endif %}">{{ answer_data.c.yz }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="instructions-subheading" style="margin-bottom: 10px">School Options</div>
+
+<!-- School Display Container with Table and Images -->
+<div class="school-display-container">
+    <!-- Left side: Table -->
+    <div class="table-container">
+        <table class="lottery-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="width: {{ column_widths.0 }}">School</th>
+                    <th colspan="{% if headers|length > 3 %}3{% else %}2{% endif %}">Ball number</th>
+                </tr>
+                <tr>
+                    <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                    <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                    {% if headers|length > 3 %}
+                        <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.school }}</td>
+                        {% for cell in row.cells %}
+                            <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Right side: Images -->
+    <div class="school-images">
+        <div class="school-image-container">
+            <div class="school-name">School X</div>
+            {% if table_instructions.X == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == 'each ball pays $15 or $10, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School X">
+            {% elif table_instructions.X == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School X">
+            {% endif %}
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Y</div>
+            {% if table_instructions.Y == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == 'each ball pays $15 or $10, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School Y">
+            {% elif table_instructions.Y == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School Y">
+            {% endif %}
+        </div>
+        <div class="school-image-container">
+            <div class="school-name">School Z</div>
+            {% if table_instructions.Z == 'each ball pays $18 or $8, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Z == 'each ball pays $15 or $10, but the mix is not shown' %}
+                <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Z == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School Z">
+            {% elif table_instructions.Z == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School Z">
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+    <!-- Decision Section - Made more salient with card styling -->
+    <div class="decision-card">
+        <div class="decision-title">Your Decisions</div>
+        {% if current_round == 1 or current_round == halfway_round%}
+        <div class="previous-answers-notice">
+            <p class="notice-text" style="font-size: 16px;">
+                The ranking(s) will automatically update on the right side as you make your choices.</p>
+        </div>
+        {% endif %}
+
+        {% if inherit_from_previous %}
+        <div class="previous-answers-notice">
+            <p class="notice-text" style="font-size: 16px;">Your answers from Round {{ previous_round }} are automatically filled below. You can keep or change these answers.</p>
+        </div>
+        {% endif %}
+
+        <div class="decision-container">
+            <div class="decision-questions">
+                <div class="form-group">
+                    <div class="questions-subheading">Compare Schools X vs Y:</div>
+                    {{ form.xy }}
+                </div>
+                <div class="form-group">
+                    <div class="questions-subheading">Compare Schools X vs Z:</div>
+                    {{ form.xz }}
+                </div>
+                <div class="form-group">
+                    <div class="questions-subheading">Compare Schools Y vs Z:</div>
+                    {{ form.yz }}
+                </div>
+                <div style="display: none;">
+                    {{ formfield 'preference_lists' }}
+                </div>
+                {{ formfield_errors 'preference_lists' }}
+            </div>
+
+            <div class="preference-lists-container">
+                <div class="preference-lists-heading">Ranking(s) used in the assignment <br>(favorite - 2nd favorite - 3rd favorite):</div>
+                <div id="preference-lists">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="next-button">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+
+</div>
+
+<style>
+.previous-answers-notice {
+    background-color: #fff8e6;
+    border-left: 4px solid #ffc107;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.notice-text {
+    margin: 0;
+    color: #664d03;
+    font-weight: 500;
+}
+
+.preference-list {
+    /* More salient background color */
+    background-color: #e8f4ff; /* Light blue background */
+    border: 1px solid #b8daff; /* Blue border */
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    font-weight: 500;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.preference-list:hover {
+    background-color: #d1e7ff; /* Slightly darker on hover */
+    cursor: pointer;
+}
+
+.cyclical-note {
+    font-size: 13px;
+    margin-top: 8px;
+    color: #666;
+    text-align: center;
+    font-style: italic;
+}
+</style>
+
+<script>
+    // Global variable to track the current index for cyclical cases
+    let cyclicalIndex = 0;
+    // Global variable to store the current preference lists
+    let currentPrefLists = [];
+    // Flag to check if this is an inheritance page
+    let isInheritancePage = {% if inherit_from_previous %}true{% else %}false{% endif %};
+    // Store previous answers if available
+    {% if previous_answers %}
+    let prevAnswers = {
+        'xy': "{{ previous_answers.xy }}",
+        'xz': "{{ previous_answers.xz }}",
+        'yz': "{{ previous_answers.yz }}",
+        'preference_lists': "{{ previous_answers.preference_lists }}"
+    };
+    {% else %}
+    let prevAnswers = null;
+    {% endif %}
+
+    // Function to get the selected value from a group of radio buttons
+    function getSelectedValue(name) {
+        const selectedRadio = document.querySelector(`input[name="${name}"]:checked`);
+        return selectedRadio ? selectedRadio.value : null;
+    }
+
+    // Function to check if the current selections form a cyclical case (Case 4 or 11)
+    function isCyclicalCase(xy, xz, yz) {
+        // Make sure all values are defined before comparing
+        if (!xy || !xz || !yz) return false;
+
+        return (
+            (xy === 'X is better' && xz === 'Z is better' && yz === 'Y is better') || // Case 4
+            (xy === 'Y is better' && xz === 'X is better' && yz === 'Z is better')    // Case 11
+        );
+    }
+
+    // Function to construct preference lists based on the three comparisons
+    function constructPrefLists(xy, xz, yz) {
+
+        // Default for incomplete selections
+        if (!xy || !xz || !yz) {
+            return [['?', '?', '?']];
+        }
+
+        // Create a case identifier based on the three comparisons
+        const casePattern = [xy, xz, yz];
+        const caseKey = casePattern.join(',');
+
+        // Define all possible combinations and their preference lists
+        const caseMap = {
+            // Case 1
+            'X is better,X is better,Y is better': [['X', 'Y', 'Z']],
+            // Case 2
+            'X is better,X is better,Z is better': [['X', 'Z', 'Y']],
+            // Case 3
+            'X is better,X is better,Cannot compare the two': [['X', 'Y', 'Z'], ['X', 'Z', 'Y']],
+            // Case 4 (Cyclical)
+            'X is better,Z is better,Y is better': [['X', 'Y', 'Z'], ['Y', 'Z', 'X'], ['Z', 'X', 'Y']],
+            // Case 5
+            'X is better,Z is better,Z is better': [['Z', 'X', 'Y']],
+            // Case 6
+            'X is better,Z is better,Cannot compare the two': [['Z', 'X', 'Y']],
+            // Case 7
+            'X is better,Cannot compare the two,Y is better': [['X', 'Y', 'Z']],
+            // Case 8
+            'X is better,Cannot compare the two,Z is better': [['X', 'Z', 'Y'], ['Z', 'X', 'Y']],
+            // Case 9
+            'X is better,Cannot compare the two,Cannot compare the two': [['X', 'Y', 'Z'], ['X', 'Z', 'Y'], ['Z', 'X', 'Y']],
+            // Case 10
+            'Y is better,X is better,Y is better': [['Y', 'X', 'Z']],
+            // Case 11 (Cyclical)
+            'Y is better,X is better,Z is better': [['X', 'Z', 'Y'], ['Y', 'X', 'Z'], ['Z', 'Y', 'X']],
+            // Case 12
+            'Y is better,X is better,Cannot compare the two': [['Y', 'X', 'Z']],
+            // Case 13
+            'Y is better,Z is better,Y is better': [['Y', 'Z', 'X']],
+            // Case 14
+            'Y is better,Z is better,Z is better': [['Z', 'Y', 'X']],
+            // Case 15
+            'Y is better,Z is better,Cannot compare the two': [['Y', 'Z', 'X'], ['Z', 'Y', 'X']],
+            // Case 16
+            'Y is better,Cannot compare the two,Y is better': [['Y', 'X', 'Z'], ['Y', 'Z', 'X']],
+            // Case 17
+            'Y is better,Cannot compare the two,Z is better': [['Z', 'Y', 'X']],
+            // Case 18
+            'Y is better,Cannot compare the two,Cannot compare the two': [['Y', 'X', 'Z'], ['Y', 'Z', 'X'], ['Z', 'Y', 'X']],
+            // Case 19
+            'Cannot compare the two,X is better,Y is better': [['X', 'Y', 'Z'], ['Y', 'X', 'Z']],
+            // Case 20
+            'Cannot compare the two,X is better,Z is better': [['X', 'Z', 'Y']],
+            // Case 21
+            'Cannot compare the two,X is better,Cannot compare the two': [['X', 'Y', 'Z'], ['X', 'Z', 'Y'], ['Y', 'X', 'Z']],
+            // Case 22
+            'Cannot compare the two,Z is better,Y is better': [['Y', 'Z', 'X']],
+            // Case 23
+            'Cannot compare the two,Z is better,Z is better': [['Z', 'X', 'Y'], ['Z', 'Y', 'X']],
+            // Case 24
+            'Cannot compare the two,Z is better,Cannot compare the two': [['Z', 'X', 'Y'], ['Z', 'Y', 'X'], ['Y', 'Z', 'X']],
+            // Case 25
+            'Cannot compare the two,Cannot compare the two,Y is better': [['X', 'Y', 'Z'], ['Y', 'X', 'Z'], ['Y', 'Z', 'X']],
+            // Case 26
+            'Cannot compare the two,Cannot compare the two,Z is better': [['X', 'Z', 'Y'], ['Z', 'X', 'Y'], ['Z', 'Y', 'X']],
+            // Case 27
+            'Cannot compare the two,Cannot compare the two,Cannot compare the two': [['X', 'Y', 'Z'], ['X', 'Z', 'Y'], ['Y', 'X', 'Z'], ['Y', 'Z', 'X'], ['Z', 'X', 'Y'], ['Z', 'Y', 'X']]
+        };
+
+        // Get the matching preference lists or return a default
+        const result = caseMap[caseKey] || [['X', 'Y', 'Z']]; // Default to ABC if no match (shouldn't happen)
+        return result;
+    }
+
+    // Function to display preference lists
+    function displayPreferenceLists(prefLists, isCyclical) {
+
+        const container = document.getElementById('preference-lists');
+        if (!container) {
+            return;
+        }
+
+        container.innerHTML = '';
+
+        // Store the current preference lists globally
+        currentPrefLists = prefLists;
+
+        if (isCyclical) {
+            // For cyclical cases (Case 4 and 11), show only one list at a time with click to rotate
+            // Initialize with the first option if we haven't shown any yet
+            if (cyclicalIndex >= prefLists.length) {
+                cyclicalIndex = 0;
+            }
+
+            const listElement = document.createElement('div');
+            listElement.className = 'preference-list';
+            listElement.textContent = prefLists[cyclicalIndex].join(' - ');
+            listElement.dataset.index = cyclicalIndex;
+
+            // Add click event to rotate through options
+            listElement.addEventListener('click', function() {
+                cyclicalIndex = (cyclicalIndex + 1) % prefLists.length;
+                this.textContent = prefLists[cyclicalIndex].join(' - ');
+                this.dataset.index = cyclicalIndex;
+                // Update the preference lists field
+                updatePreferenceListsField();
+            });
+
+            container.appendChild(listElement);
+
+            // Add note for cyclical cases
+            const noteElement = document.createElement('div');
+            noteElement.className = 'cyclical-note';
+            noteElement.innerHTML = 'Click the blue bar to view different ranking options. When you\'re done choosing, click submit.';
+            container.appendChild(noteElement);
+        } else {
+            // For non-cyclical cases, show all lists
+            prefLists.forEach(list => {
+                const listElement = document.createElement('div');
+                listElement.className = 'preference-list';
+                listElement.textContent = list.join(' - ');
+                container.appendChild(listElement);
+            });
+        }
+
+        // Update the preference lists field
+        updatePreferenceListsField();
+    }
+
+    // Function to update the preference lists field
+    function updatePreferenceListsField() {
+
+        const prefListField = document.getElementById('id_preference_lists');
+        if (!prefListField) {
+            return;
+        }
+
+        const isCyclical = isCyclicalCase(
+            getSelectedValue('xy'),
+            getSelectedValue('xz'),
+            getSelectedValue('yz')
+        );
+
+        if (isCyclical) {
+            // For cyclical cases, store only the currently displayed preference
+            const selectedList = currentPrefLists[cyclicalIndex];
+            prefListField.value = selectedList.join(',');
+        } else {
+            // For non-cyclical cases, store all the lists shown
+            if (currentPrefLists.length === 1) {
+                // If there's only one list, store it directly
+                prefListField.value = currentPrefLists[0].join(',');
+            } else {
+                // If there are multiple lists, join them with semicolons
+                const listsStr = currentPrefLists.map(list => list.join(',')).join(';');
+                prefListField.value = listsStr;
+            }
+        }
+    }
+
+    // Function to update preference lists
+    function updatePreferenceLists() {
+        // Get the selected values
+        const xySelected = getSelectedValue('xy');
+        const xzSelected = getSelectedValue('xz');
+        const yzSelected = getSelectedValue('yz');
+
+        // Always try to show something
+        const prefLists = constructPrefLists(xySelected, xzSelected, yzSelected);
+        const isCyclical = isCyclicalCase(xySelected, xzSelected, yzSelected);
+
+        // Reset cyclical index when the lists change
+        if (isCyclical) {
+            cyclicalIndex = 0;
+        }
+
+        // Display the preference lists
+        displayPreferenceLists(prefLists, isCyclical);
+    }
+
+    // Function to set radio button values programmatically
+    function setRadioButtonValue(name, value) {
+        if (!value) return;
+
+        const radioButtons = document.querySelectorAll(`input[name="${name}"]`);
+        for (let radio of radioButtons) {
+            if (radio.value === value) {
+                radio.checked = true;
+                break;
+            }
+        }
+    }
+
+    // Initialize and add event listeners when document is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        // If this is an inheritance page and we have previous answers, set them
+        if (isInheritancePage && prevAnswers) {
+            // Set the radio button values
+            setRadioButtonValue('xy', prevAnswers.xy);
+            setRadioButtonValue('xz', prevAnswers.xz);
+            setRadioButtonValue('yz', prevAnswers.yz);
+
+            // Set the preference_lists field
+            const prefListField = document.getElementById('id_preference_lists');
+            if (prefListField && prevAnswers.preference_lists) {
+                prefListField.value = prevAnswers.preference_lists;
+            }
+        }
+
+        // Replace only this part in the existing script
+        // Collapsible functionality
+        var coll = document.getElementsByClassName("collapsible");
+        for (var i = 0; i < coll.length; i++) {
+            // Get the current collapsible
+            var currentCollapsible = coll[i];
+            var content = currentCollapsible.nextElementSibling;
+
+            // Set initial state based on the class of the collapsible
+            if (currentCollapsible.classList.contains("schools-priority-collapsible")) {
+                // Schools priority section starts collapsed
+                content.style.maxHeight = null;
+                content.classList.remove("content-open");
+                // Make sure it doesn't have the active class
+                currentCollapsible.classList.remove("active");
+                // Update text to show "expand" instead of "collapse"
+                if (currentCollapsible.textContent.includes("collapse")) {
+                    currentCollapsible.textContent = currentCollapsible.textContent.replace("collapse", "expand");
+                }
+            } else if (currentCollapsible.classList.contains("answers-collapsible")) {
+                // Answers section starts expanded
+                content.style.maxHeight = "1000px";
+                content.classList.add("content-open");
+                // Make sure it has the active class
+                currentCollapsible.classList.add("active");
+                // Update text to show "collapse" instead of "expand"
+                if (currentCollapsible.textContent.includes("expand")) {
+                    currentCollapsible.textContent = currentCollapsible.textContent.replace("expand", "collapse");
+                }
+            }
+
+            currentCollapsible.addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    content.classList.remove("content-open");
+
+                    // Change text from "collapse" to "expand" when collapsing
+                    if (this.textContent.includes("collapse")) {
+                        this.textContent = this.textContent.replace("collapse", "expand");
+                    }
+                } else {
+                    content.style.maxHeight = "1000px";
+                    content.classList.add("content-open");
+
+                    // Change text from "expand" to "collapse" when expanding
+                    if (this.textContent.includes("expand")) {
+                        this.textContent = this.textContent.replace("expand", "collapse");
+                    }
+                }
+            });
+        }
+
+
+        // Add event listeners to all radio buttons after form is fully rendered
+        setTimeout(function() {
+            const radioButtons = document.querySelectorAll('input[type="radio"]');
+
+            radioButtons.forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    updatePreferenceLists();
+                });
+            });
+
+            // Run once in case there are pre-selected values
+            updatePreferenceLists();
+        }, 100); // Small delay to ensure form is fully rendered
+    });
+</script>
+
+{{ endblock }}

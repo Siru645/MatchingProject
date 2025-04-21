@@ -1,0 +1,150 @@
+The following codes, which shuffle the order of three questions in each round, don't run due to:
+TypeError: player.question_order is None. Accessing a null field is generally considered an error.
+Or, if this is intentional, use field_maybe_none()
+
+
+#preference.py
+from otree.api import *
+from .tables import TABLES
+import random
+
+doc = """
+Preference Task with Two Rounds
+"""
+
+class C(BaseConstants):
+    NAME_IN_URL = 'preference'
+    PLAYERS_PER_GROUP = None
+    NUM_ROUNDS = 2  # Two rounds
+    TABLE_INSTRUCTIONS = {
+        'Table1': {
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
+        },
+        'Table2': {
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'get $15'
+        },
+        'Table3': {
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+        },
+        'Table4': {
+            'A': 'get $15',
+            'B': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8',
+            'C': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8'
+        },
+        'Table5': {
+            'A': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'B': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'C': 'one ball will be drawn from the urn containing 7 balls labeled $15 and 3 labeled $8'
+        },
+        'Table6': {
+            'A': 'one ball will be drawn from the urn containing some balls labeled $18 and some labeled $8',
+            'B': 'one ball will be drawn from the urn containing 4 balls labeled $18 and 6 labeled $8',
+            'C': 'get $15'
+        }
+    }
+
+class Subsession(BaseSubsession):
+    def creating_session(self):
+        # Randomize question order and choices for each player in each round
+        for p in self.get_players():
+            # Randomize question order
+            question_order = ['ab', 'ac', 'bc']
+            random.shuffle(question_order)
+            p.question_order = ','.join(question_order)
+            p.save()
+            print(f"🟢 Player {p.id_in_group}: question_order set to {p.question_order}")  # Debugging line
+
+            # Randomize choices for each question
+            for q in question_order:
+                if q == 'ab':
+                    choices = ['A is better than B', 'B is better than A', 'Cannot compare A and B']
+                elif q == 'ac':
+                    choices = ['A is better than C', 'C is better than A', 'Cannot compare A and C']
+                else:  # bc
+                    choices = ['B is better than C', 'C is better than B', 'Cannot compare B and C']
+                random.shuffle(choices)
+                setattr(p, f'{q}_choices', ','.join(choices))
+
+class Group(BaseGroup):
+    pass
+
+class Player(BasePlayer):
+    # Store question order
+    question_order = models.StringField()
+
+    # Define fields to store answers
+    ab_answer = models.StringField(
+        choices=['A is better than B', 'B is better than A', 'Cannot compare A and B'],
+        widget=widgets.RadioSelect
+    )
+    ac_answer = models.StringField(
+        choices=['A is better than C', 'C is better than A', 'Cannot compare A and C'],
+        widget=widgets.RadioSelect
+    )
+    bc_answer = models.StringField(
+        choices=['B is better than C', 'C is better than B', 'Cannot compare B and C'],
+        widget=widgets.RadioSelect
+    )
+
+class PrefElicitation(Page):
+    form_model = 'player'
+    form_fields = ['ab_answer', 'ac_answer', 'bc_answer']
+
+
+    @staticmethod
+    def vars_for_template(player: Player):
+
+        participant_type = player.participant.vars.get('type')
+        current_round = player.round_number
+
+        # Determine which table to show
+        if current_round == 1:
+            if participant_type == 'Type1':
+                table_name = 'Table1'
+            elif participant_type == 'Type2':
+                table_name = 'Table2'
+            else:
+                table_name = 'Table3'
+        else:
+            if participant_type == 'Type1':
+                table_name = 'Table4'
+            elif participant_type == 'Type2':
+                table_name = 'Table5'
+            else:
+                table_name = 'Table6'
+
+        table_data = TABLES[table_name]
+
+        # Get question labels and answers
+        questions = []
+        for q in player.question_order.split(','):
+            if q == 'ab':
+                label = "Compare schools A and B:"
+                answer_field = 'ab_answer'
+            elif q == 'ac':
+                label = "Compare schools A and C:"
+                answer_field = 'ac_answer'
+            else:  # bc
+                label = "Compare schools B and C:"
+                answer_field = 'bc_answer'
+            questions.append({'name': q, 'label': label, 'answer_field': answer_field})
+
+        return {
+            'table_data': table_data,
+            'headers': table_data['headers'],
+            'rows': table_data['rows'],
+            'column_widths': table_data['column_widths'],
+            'participant_type': participant_type,
+            'current_round': current_round,
+            'table_instructions': C.TABLE_INSTRUCTIONS[table_name],
+            'page_title': f'Part 1 Round {current_round}',
+            'questions': questions
+        }
+
+page_sequence = [PrefElicitation]

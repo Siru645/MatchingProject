@@ -1,0 +1,18 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="instructions-subheading">Congraduations! You answered comprehensive questions correctly,
+        now we proceed to
+        <span style="background-color: yellow">
+        Practice rounds
+        </span> of Part 1.</div>
+
+<div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

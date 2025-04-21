@@ -1,0 +1,17 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="instructions-subheading">Reminder: now we proceed to the
+        <span style="background-color: yellow">
+        real tasks
+        </span> of Part 1.</div>
+
+<div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

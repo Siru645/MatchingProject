@@ -1,0 +1,15 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+{{ endblock }}
+
+
+{{ block content }}
+<div class="narrow-body">
+    <div class="instructions-subheading"> In rounds 1-10, you're <span class="student-role">Student {{ student_role }}</span>,
+        and your school options are the same as in Part 1 Round 1.</div>
+
+<div class="next-button">{{ next_button }}</div>
+</div>
+{{ endblock }}

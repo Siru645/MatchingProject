@@ -4,29 +4,29 @@ from os import environ
 
 SESSION_CONFIGS = [
     dict(
-        name='DA_One',
-        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms', 'survey_payment'],
-        num_demo_participants=12,
-        treatment='DA_O' #Treatment identifier stored in 'treatment'
-    ),
-    dict(
         name='DA_Pairwise',
         app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
         num_demo_participants=12,
         treatment='DA_P'
     ),
     dict(
-        name='TTC_One',
-        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms', 'survey_payment'],
-        num_demo_participants=12,
-        treatment='TTC_O'
-    ),
-    dict(
         name='TTC_Pairwise',
         app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
         num_demo_participants=12,
         treatment='TTC_P'
-    )
+    ),
+    dict(
+        name='New_TTC_Pairwise',
+        app_sequence=['instruction', 'practice_p1', 'preference', 'mechanisms_p', 'survey_payment'],
+        num_demo_participants=12,
+        treatment='TTC_P'
+    ),
+    dict(
+        name='New_DA_Pairwise',
+        app_sequence=['new_instruction', 'new_practice_p1', 'new_preference', 'new_mechanisms_p', 'new_survey_payment'],
+        num_demo_participants=12,
+        treatment='DA_P'
+    ),
 ]
 
 # if you set a property in SESSION_CONFIG_DEFAULTS, it will be inherited by all configs

@@ -1,0 +1,279 @@
+{% load static %}
+
+{{ block style }}
+   <link rel="stylesheet" type="text/css" href="{% static 'global/global_style.css' %}"/>
+   <style>
+     .decision-card {
+        border: 2px solid #28a745;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+        background-color: #f8fff9;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+     }
+
+     .decision-title {
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #d4edda;
+     }
+
+     .school-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+     }
+
+     .school-header {
+        font-weight: bold;
+        margin-bottom: 10px;
+     }
+
+     .proportion-bar {
+        height: 30px;
+        background-color: #e9ecef;
+        border-radius: 5px;
+        margin: 15px 0;
+        position: relative;
+        overflow: hidden;
+     }
+
+     .proportion-fill {
+        height: 100%;
+        background-color: #0d6dfb;
+        position: absolute;
+        left: 0;
+        top: 0;
+     }
+
+     .proportion-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        font-weight: bold;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+     }
+
+     .choice-section {
+        margin-top: 30px;
+        background-color: #f0e6ff;
+        padding: 20px;
+        border-radius: 5px;
+     }
+
+     .choice-option {
+        margin: 10px 0;
+        padding: 10px;
+        background-color: white;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+     }
+   </style>
+{{ endblock }}
+
+{{ block title }}
+   <div class="narrow-body">
+      Choose School for Payment
+   </div>
+{{ endblock }}
+
+{{ block content }}
+<!-- Fixed version - removing the table_instructions fallback -->
+<div class="narrow-body">
+   <div class="instructions-subheading" style="margin-bottom: 10px">School Options for Reference</div>
+
+   <!-- School Display Container with Table and Images -->
+   <div class="school-display-container">
+      <!-- Left side: Table -->
+      <div class="table-container">
+         <table class="lottery-table">
+            <thead>
+               <tr>
+                  <th rowspan="2" style="width: {{ column_widths.0 }}">School</th>
+                  <th colspan="{% if headers|length > 3 %}3{% else %}2{% endif %}">Ball number</th>
+               </tr>
+               <tr>
+                  <th style="width: {{ column_widths.1 }}">{{ headers.1 }}</th>
+                  <th style="width: {{ column_widths.2 }}">{{ headers.2 }}</th>
+                  {% if headers|length > 3 %}
+                     <th style="width: {{ column_widths.3 }}">{{ headers.3 }}</th>
+                  {% endif %}
+               </tr>
+            </thead>
+            <tbody>
+               {% for row in rows %}
+                  <tr>
+                     <td>{{ row.school }}</td>
+                     {% for cell in row.cells %}
+                        <td colspan="{{ cell.colspan }}">{{ cell.value }}</td>
+                     {% endfor %}
+                  </tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+
+      <!-- Right side: Images -->
+      <div class="school-images">
+         <div class="school-image-container">
+            <div class="school-name">School X</div>
+            {% if first_school == 'X' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School X">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School X">
+               {% endif %}
+            {% elif second_school == 'X' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School X">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School X">
+               {% endif %}
+            {% endif %}
+         </div>
+         <div class="school-image-container">
+            <div class="school-name">School Y</div>
+            {% if first_school == 'Y' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Y">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Y">
+               {% endif %}
+            {% elif second_school == 'Y' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Y">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Y">
+               {% endif %}
+            {% endif %}
+         </div>
+         <div class="school-image-container">
+            <div class="school-name">School Z</div>
+            {% if first_school == 'Z' %}
+               {% if first_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
+               {% elif first_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
+               {% endif %}
+            {% elif second_school == 'Z' %}
+               {% if second_lottery == 'pays $15 for sure' %}
+                  <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == '7 balls pay $15 each, 3 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == '4 balls pay $18 each, 6 balls pay $8 each' %}
+                  <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School Z">
+               {% elif second_lottery == 'each ball pays $18 or $8, but the mix is not shown' %}
+                  <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School Z">
+               {% endif %}
+            {% endif %}
+         </div>
+      </div>
+   </div>
+
+   <div class="instructions-subheading">For the question
+      <span style="color: black">Comparing School {{ first_school }} vs School {{ second_school }},</span>
+      your answer was <span style="color: black">"Cannot compare the two".</span></div>
+
+   <div class="decision-card">
+      <div class="decision-title">Your Decision</div>
+      <div class="instructions-subheading">Here's how others chose between these options:</div>
+
+      <div class="school-section">
+         <div class="school-header">School {{ first_school }} is better</div>
+         <div class="proportion-bar">
+            <div class="proportion-fill" style="width: {{ first_proportion }}%;"></div>
+            <div class="proportion-text">{{ first_proportion }}%</div>
+         </div>
+      </div>
+
+      <div class="school-section">
+         <div class="school-header">School {{ second_school }} is better</div>
+         <div class="proportion-bar">
+            <div class="proportion-fill" style="width: {{ second_proportion }}%;"></div>
+            <div class="proportion-text">{{ second_proportion }}%</div>
+         </div>
+      </div>
+
+      <div class="choice-section">
+         <!-- Use the standard oTree form field presentation -->
+         <div class="instructions-subheading" style="color: black; font-weight: bold;">
+            <p>Please choose one to decide your final payment:</p>
+
+            <!-- Create custom radio options that only include the valid choices -->
+            <div class="radio">
+               <label>
+                  <input type="radio" name="proportion_choice" value="{{ first_school }}" required>
+                  School {{ first_school }} is better
+               </label>
+            </div>
+            <div class="radio">
+               <label>
+                  <input type="radio" name="proportion_choice" value="{{ second_school }}" required>
+                  School {{ second_school }} is better
+               </label>
+            </div>
+
+            <!-- Hide the original form field to prevent duplication -->
+            <div style="display: none;">
+               {{ formfield 'proportion_choice' }}
+            </div>
+         </div>
+      </div>
+   </div>
+
+
+
+   <div class="next-button">
+      <button type="submit" class="btn btn-primary">Submit</button>
+   </div>
+</div>
+
+<script>
+   // Ensure that when our custom radio buttons are clicked,
+// Simplified script that updates hidden fields
+document.addEventListener('DOMContentLoaded', function() {
+    // The form will submit correctly without any custom script
+    // since all radio buttons have the same name="proportion_choice"
+
+    // You can remove the entire script, or keep this simplified version
+    // that ensures the form can be submitted even if there are hidden fields
+    document.querySelector('button[type="submit"]').addEventListener('click', function() {
+        const checkedRadio = document.querySelector('input[name="proportion_choice"]:checked');
+        if (!checkedRadio) {
+            alert('Please select an option before proceeding.');
+            return false;
+        }
+    });
+});
+</script>
+{{ endblock }}
