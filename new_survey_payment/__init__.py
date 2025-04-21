@@ -11,7 +11,7 @@ class C(BaseConstants):
     NAME_IN_URL = 'new_survey_payment'
     PLAYERS_PER_GROUP = None
     P1ROUNDS = 2
-    P2ROUNDS = 6
+    P2ROUNDS = 4
     NUM_ROUNDS = 1
     ADMIN_PASSWORD = 'l0.645456'
     TABLE_INSTRUCTIONS = {
@@ -198,7 +198,7 @@ class Player(BasePlayer):
             # Choose from all rounds with equal probability
             total_rounds = C.P1ROUNDS + C.P2ROUNDS
             chosen_round = random.randint(1, total_rounds)
-
+            print(f"Chosen round: {chosen_round} out of {total_rounds}")
             # Determine which app the chosen round belongs to
             if chosen_round <= C.P1ROUNDS:
                 self.payment_app = 'new_preference'
@@ -207,6 +207,7 @@ class Player(BasePlayer):
                 self.payment_app = 'new_mechanisms_p'
                 self.payment_round = chosen_round - C.P1ROUNDS
                 # In new_survey_payment/__init__.py, in set_payment_choice method when mechanisms round is chosen:
+                print(f"App: {self.payment_app}, Round: {self.payment_round}")
                 print(f"Payment round: {self.payment_round}")
                 print(f"Mech round data: {self.participant.vars.get(f'mechanisms_round{self.payment_round}', {})}")
                 print(
@@ -215,6 +216,14 @@ class Player(BasePlayer):
                 if 'mechanisms_data' in self.participant.vars:
                     print(
                         f"Mechanisms data for round: {self.participant.vars.get('mechanisms_data', {}).get(self.payment_round, {})}")
+                    # Print all participant.vars keys related to mechanisms
+                mech_keys = [k for k in self.participant.vars.keys() if 'mechanism' in k]
+                print(f"Available mechanism keys: {mech_keys}")
+
+                # Print the exact key we're trying to access
+                mech_round_key = f'mechanisms_round{self.payment_round}'
+                print(f"Looking for key: {mech_round_key}")
+                print(f"Value: {self.participant.vars.get(mech_round_key, 'NOT FOUND')}")
 
             self.participant.vars['payment_app'] = self.payment_app
 

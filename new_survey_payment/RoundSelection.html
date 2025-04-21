@@ -29,14 +29,14 @@
                 <!-- Centered School Image Container -->
                 <div style="display: flex; justify-content: center; align-items: center; margin: 20px 0;">
                     <div class="school-image-container" style="text-align: center; max-width: 250px;">
-                        {% if payment_description == 'pays $15 for sure' %}
-                            <img src="{% static 'picture/exp_15.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-                        {% elif payment_description == '7 balls pay $15 each, 3 balls pay $8 each' %}
-                            <img src="{% static 'picture/exp_15_8.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-                        {% elif payment_description == '4 balls pay $18 each, 6 balls pay $8 each' %}
-                            <img src="{% static 'picture/exp_18_8.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-                        {% elif payment_description == 'each ball pays $18 or $8, but the mix is not shown' %}
-                            <img src="{% static 'picture/exp_unknown.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        {% if payment_description == 'each ball pays $18 or $8, but the mix is not shown' %}
+                            <img src="{% static 'picture/new_unknown_18_8.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        {% elif payment_description == 'each ball pays $15 or $10, but the mix is not shown' %}
+                            <img src="{% static 'picture/new_unknown_15_10.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        {% elif payment_description == '6 balls pay $15 each, 4 balls pay $10 each' %}
+                            <img src="{% static 'picture/new_risky_6_15_10.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        {% elif payment_description == '5 balls pay $18 each, 5 balls pay $8 each' %}
+                            <img src="{% static 'picture/new_risky_5_18_8.png' %}" class="school-image" alt="School {{ payment_choice }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
                         {% endif %}
                     </div>
                 </div>

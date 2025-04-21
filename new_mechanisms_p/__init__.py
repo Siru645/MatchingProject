@@ -11,7 +11,7 @@ mechanisms for pairwise comparison submission with multiple lists
 class C(BaseConstants):
     NAME_IN_URL = 'new_mechanisms_p'
     PLAYERS_PER_GROUP = 3
-    NUM_ROUNDS = 6
+    NUM_ROUNDS = 4
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'X': 'each ball pays $18 or $8, but the mix is not shown',
@@ -873,56 +873,50 @@ class WaitForGroupMembers(WaitPage):
 
         # Get the treatment from session config
         treatment = group.session.config['treatment']
-        matching_result = None
 
-        print(f"Treatment: {treatment}")
-        print(f"Number of players: {len(players)}")
         try:
             # Try to import the mechanism functions
             if treatment == 'DA_P':
                 try:
                     from new_mechanisms.DAMechanism import DA
                     print("Successfully imported DA from mechanisms package")
-                    return run_matching_mechanism(players, DA, treatment)
+                    matching_result = run_matching_mechanism(players, DA, treatment)
                 except ImportError:
                     from DAMechanism import DA
-                    return run_matching_mechanism(players, DA, treatment)
+                    matching_result = run_matching_mechanism(players, DA, treatment)
 
             elif treatment == 'TTC_P':
                 try:
                     from new_mechanisms.TTCMechanism import TTC
                     print("Successfully imported TTC from mechanisms package")
-                    return run_matching_mechanism(players, TTC, treatment)
+                    matching_result = run_matching_mechanism(players, TTC, treatment)
                 except ImportError:
                     from TTCMechanism import TTC
-                    return run_matching_mechanism(players, TTC, treatment)
+                    matching_result = run_matching_mechanism(players, TTC, treatment)
             else:
                 raise ValueError(f"Unknown treatment: {treatment}")
         except Exception as e:
             print(f"Error in WaitForGroupMembers: {str(e)}")
             import traceback
             traceback.print_exc()
-            # Return a default matching in case of errors
-            default_matching = {player.student_role: 'No match' for player in players}
+            # Create a default matching in case of errors
+            matching_result = {player.student_role: 'X' for player in players}
             for player in players:
-                player.assigned_school = default_matching.get(player.student_role, "No match")
+                player.assigned_school = matching_result.get(player.student_role, "X")
                 player.selected_preference_list = ""
-            matching_result = default_matching
 
         # Store the assigned school in participant vars for each player
         for player in players:
+
             # Store a direct reference for easier access
             player.participant.vars[f'mechanisms_round{player.round_number}'] = {
                 'assigned_school': player.assigned_school,
                 'selected_preference_list': player.selected_preference_list
             }
-            # In new_mechanisms_p/__init__.py, in the WaitForGroupMembers.after_all_players_arrive method:
             print(
                 f"Storing for round {player.round_number}, role {player.student_role}: assigned_school={player.assigned_school}")
-            print(
-                f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}, selected={player.selected_preference_list}")
-        return matching_result
 
+        return matching_result
 
 class Results(Page):
     @staticmethod
