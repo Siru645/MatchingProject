@@ -11,39 +11,39 @@ class C(BaseConstants):
     NAME_IN_URL = 'new_survey_payment'
     PLAYERS_PER_GROUP = None
     P1ROUNDS = 2
-    P2ROUNDS = 20
+    P2ROUNDS = 4
     NUM_ROUNDS = 1
     ADMIN_PASSWORD = 'l0.645456'
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'X': 'each ball pays $18 or $8, but the mix is not shown',
-            'Y': 'each ball pays $15 or $10, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table2': {
-            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
             'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table3': {
-            'X': '6 balls pay $15 each, 4 balls pay $10 each',
-            'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '5 balls pay $18 each, 5 balls pay $8 each'
+            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table4': {
-            'X': '6 balls pay $15 each, 4 balls pay $10 each',
-            'Y': '5 balls pay $18 each, 5 balls pay $8 each',
-            'Z': 'each ball pays $18 or $8, but the mix is not shown'
+            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'Y': '4 balls pay $15 each, 6 balls pay $10 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'each ball pays $18 or $8, but the mix is not shown',
-            'Y': 'each ball pays $15 or $10, but the mix is not shown',
-            'Z': '5 balls pay $18 each, 5 balls pay $8 each'
+            'X': '4 balls pay $15 each, 6 balls pay $10 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'each ball pays $15 or $10, but the mix is not shown'
         },
         'Table6': {
-            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'X': '4 balls pay $15 each, 6 balls pay $10 each',
             'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Z': 'each ball pays $15 or $10, but the mix is not shown'
         }
     }
 
@@ -164,11 +164,11 @@ class Player(BasePlayer):
     ambiguous_15_10_result = models.CurrencyField(choices=[cu(10), cu(15)],
                                                   label="Result of draw from the container with some balls $15, some balls $10:",
                                                   widget=widgets.RadioSelectHorizontal)
-    risky_6_15_4_10_result = models.CurrencyField(choices=[cu(10), cu(15)],
-                                                  label="Result of draw from the container with 6 balls $15, 4 balls $10:",
+    risky_4_15_6_10_result = models.CurrencyField(choices=[cu(10), cu(15)],
+                                                  label="Result of draw from the container with 4 balls $15, 6 balls $10:",
                                                   widget=widgets.RadioSelectHorizontal)
-    risky_5_18_5_8_result = models.CurrencyField(choices=[cu(8), cu(18)],
-                                                 label="Result of draw from the container with 5 balls $18, 5 balls $8:",
+    risky_4_18_6_8_result = models.CurrencyField(choices=[cu(8), cu(18)],
+                                                 label="Result of draw from the container with 4 balls $18, 6 balls $8:",
                                                  widget=widgets.RadioSelectHorizontal)
     payment_app = models.StringField()
     payment_round = models.IntegerField()
@@ -297,8 +297,8 @@ class Player(BasePlayer):
         lottery_map = {
             'each ball pays $18 or $8, but the mix is not shown': 'L0',
             'each ball pays $15 or $10, but the mix is not shown': 'L1',
-            '6 balls pay $15 each, 4 balls pay $10 each': 'L2',
-            '5 balls pay $18 each, 5 balls pay $8 each': 'L3'
+            '4 balls pay $15 each, 6 balls pay $10 each': 'L2',
+            '4 balls pay $18 each, 6 balls pay $8 each': 'L3'
         }
 
         first_lottery_type = lottery_map.get(first_lottery, '')
@@ -425,10 +425,10 @@ class Player(BasePlayer):
     def calculate_payment_amount(self):
         session = self.session
         if session.vars.get('lottery_results_submitted', False):
-            if '6 balls pay $15 each, 4 balls pay $10 each' in self.payment_description:
-                self.payment_amount = cu(session.vars.get('risky_6_15_4_10_result', 10))
-            elif '5 balls pay $18 each, 5 balls pay $8 each' in self.payment_description:
-                self.payment_amount = cu(session.vars.get('risky_5_18_5_8_result', 8))
+            if '4 balls pay $15 each, 6 balls pay $10 each' in self.payment_description:
+                self.payment_amount = cu(session.vars.get('risky_4_15_6_10_result', 10))
+            elif '4 balls pay $18 each, 6 balls pay $8 each' in self.payment_description:
+                self.payment_amount = cu(session.vars.get('risky_4_18_6_8_result', 8))
             elif 'each ball pays $18 or $8, but the mix is not shown' in self.payment_description:
                 self.payment_amount = cu(session.vars.get('ambiguous_18_8_result', 8))
             elif 'each ball pays $15 or $10, but the mix is not shown' in self.payment_description:
@@ -436,9 +436,9 @@ class Player(BasePlayer):
             else:
                 self.payment_amount = cu(5)
         else:
-            if '6 balls pay $15 each, 4 balls pay $10 each' in self.payment_description:
+            if '4 balls pay $15 each, 6 balls pay $10 each' in self.payment_description:
                 self.payment_amount = cu(10)  # Default value when lottery results not submitted
-            elif '5 balls pay $18 each, 5 balls pay $8 each' in self.payment_description:
+            elif '4 balls pay $18 each, 6 balls pay $8 each' in self.payment_description:
                 self.payment_amount = cu(8)  # Default value when lottery results not submitted
             elif 'each ball pays $18 or $8, but the mix is not shown' in self.payment_description:
                 self.payment_amount = cu(8)  # Default value when lottery results not submitted
@@ -672,7 +672,7 @@ class ProportionChoice(Page):
 class ExperimenterPage(Page):
     form_model = 'player'
     form_fields = ['admin_password', 'ambiguous_18_8_result', 'ambiguous_15_10_result',
-                   'risky_6_15_4_10_result', 'risky_5_18_5_8_result']
+                   'risky_4_15_6_10_result', 'risky_4_18_6_8_result']
 
     @staticmethod
     def is_displayed(player: Player):
@@ -684,8 +684,8 @@ class ExperimenterPage(Page):
             session = player.session
             session.vars['ambiguous_18_8_result'] = int(player.ambiguous_18_8_result)
             session.vars['ambiguous_15_10_result'] = int(player.ambiguous_15_10_result)
-            session.vars['risky_6_15_4_10_result'] = int(player.risky_6_15_4_10_result)
-            session.vars['risky_5_18_5_8_result'] = int(player.risky_5_18_5_8_result)
+            session.vars['risky_4_15_6_10_result'] = int(player.risky_4_15_6_10_result)
+            session.vars['risky_4_18_6_8_result'] = int(player.risky_4_18_6_8_result)
             session.vars['lottery_results_submitted'] = True
 
     @staticmethod
@@ -722,10 +722,10 @@ class FinalPayment(Page):
                 lottery_result_details = f"${player.session.vars.get('ambiguous_18_8_result', 8)}"
             elif "each ball pays $15 or $10, but the mix is not shown" in player.payment_description:
                 lottery_result_details = f"${player.session.vars.get('ambiguous_15_10_result', 10)}"
-            elif "6 balls pay $15 each, 4 balls pay $10 each" in player.payment_description:
-                lottery_result_details = f"${player.session.vars.get('risky_6_15_4_10_result', 10)}"
-            elif "5 balls pay $18 each, 5 balls pay $8 each" in player.payment_description:
-                lottery_result_details = f"${player.session.vars.get('risky_5_18_5_8_result', 8)}"
+            elif "4 balls pay $15 each, 6 balls pay $10 each" in player.payment_description:
+                lottery_result_details = f"${player.session.vars.get('risky_4_15_6_10_result', 10)}"
+            elif "4 balls pay $18 each, 6 balls pay $8 each" in player.payment_description:
+                lottery_result_details = f"${player.session.vars.get('risky_4_18_6_8_result', 8)}"
 
 
         return {

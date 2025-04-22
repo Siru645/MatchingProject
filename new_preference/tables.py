@@ -5,56 +5,56 @@ TABLES = {
    'Table1': {
        'rows': [
            {'school': 'X', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
-           {'school': 'Y', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
+           {'school': 'Y', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]},
            {'school': 'Z', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]}
        ],
-       'headers': ['Ball number', '1-6', '7-10'],
-       'column_widths': ['20%', '48%', '32%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
    'Table2': {
        'rows': [
-           {'school': 'X', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
+           {'school': 'X', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]},
            {'school': 'Y', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
            {'school': 'Z', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]}
        ],
-       'headers': ['Ball number', '1-6', '7-10'],
-       'column_widths': ['20%', '48%', '32%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
    'Table3': {
        'rows': [
-           {'school': 'X', 'cells': [{'value': '$15', 'colspan': 2}, {'value': '$10', 'colspan': 1}]},
-           {'school': 'Y', 'cells': [{'value': '$18 or $8', 'colspan': 3}]},
-           {'school': 'Z', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 2}]}
+           {'school': 'X', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
+           {'school': 'Y', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]},
+           {'school': 'Z', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]}
        ],
-       'headers': ['Ball number', '1-5', '6', '7-10'],
-       'column_widths': ['20%', '40%', '8%', '32%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
    'Table4': {
        'rows': [
-           {'school': 'X', 'cells': [{'value': '$15', 'colspan': 2}, {'value': '$10', 'colspan': 1}]},
-           {'school': 'Y', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 2}]},
-           {'school': 'Z', 'cells': [{'value': '$18 or $8', 'colspan': 3}]}
+           {'school': 'X', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
+           {'school': 'Y', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]},
+           {'school': 'Z', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]}
        ],
-       'headers': ['Ball number', '1-5', '6', '7-10'],
-       'column_widths': ['20%', '40%', '8%', '32%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
    'Table5': {
        'rows': [
-           {'school': 'X', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
-           {'school': 'Y', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
-           {'school': 'Z', 'cells': [{'value': '$18', 'colspan': 1}, {'value': '$8', 'colspan': 1}]}
+           {'school': 'X', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]},
+           {'school': 'Y', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
+           {'school': 'Z', 'cells': [{'value': '$15 or $10', 'colspan': 2}]}
        ],
-       'headers': ['Ball number', '1-5', '6-10'],
-       'column_widths': ['20%', '40%', '40%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
    'Table6': {
        'rows': [
-           {'school': 'X', 'cells': [{'value': '$15 or $10', 'colspan': 2}]},
+           {'school': 'X', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]},
            {'school': 'Y', 'cells': [{'value': '$18 or $8', 'colspan': 2}]},
-           {'school': 'Z', 'cells': [{'value': '$15', 'colspan': 1}, {'value': '$10', 'colspan': 1}]}
+           {'school': 'Z', 'cells': [{'value': '$15 or $10', 'colspan': 2}]}
        ],
-       'headers': ['Ball number', '1-6', '7-10'],
-       'column_widths': ['20%', '48%', '32%']
+       'headers': ['Ball number', '1-4', '5-10'],
+       'column_widths': ['20%', '32%', '48%']
    },
 
     'Priority_table': {

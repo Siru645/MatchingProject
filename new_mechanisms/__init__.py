@@ -17,33 +17,33 @@ class C(BaseConstants):
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'X': 'each ball pays $18 or $8, but the mix is not shown',
-            'Y': 'each ball pays $15 or $10, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table2': {
-            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'X': '4 balls pay $18 each, 6 balls pay $8 each',
             'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table3': {
-            'X': '6 balls pay $15 each, 4 balls pay $10 each',
-            'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '5 balls pay $18 each, 5 balls pay $8 each'
+            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'Y': '4 balls pay $18 each, 6 balls pay $8 each',
+            'Z': '4 balls pay $15 each, 6 balls pay $10 each'
         },
         'Table4': {
-            'X': '6 balls pay $15 each, 4 balls pay $10 each',
-            'Y': '5 balls pay $18 each, 5 balls pay $8 each',
-            'Z': 'each ball pays $18 or $8, but the mix is not shown'
+            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'Y': '4 balls pay $15 each, 6 balls pay $10 each',
+            'Z': '4 balls pay $18 each, 6 balls pay $8 each'
         },
         'Table5': {
-            'X': 'each ball pays $18 or $8, but the mix is not shown',
-            'Y': 'each ball pays $15 or $10, but the mix is not shown',
-            'Z': '5 balls pay $18 each, 5 balls pay $8 each'
+            'X': '4 balls pay $15 each, 6 balls pay $10 each',
+            'Y': 'each ball pays $18 or $8, but the mix is not shown',
+            'Z': 'each ball pays $15 or $10, but the mix is not shown'
         },
         'Table6': {
-            'X': 'each ball pays $15 or $10, but the mix is not shown',
+            'X': '4 balls pay $15 each, 6 balls pay $10 each',
             'Y': 'each ball pays $18 or $8, but the mix is not shown',
-            'Z': '6 balls pay $15 each, 4 balls pay $10 each'
+            'Z': 'each ball pays $15 or $10, but the mix is not shown'
         }
     }
 
