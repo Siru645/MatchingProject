@@ -11,7 +11,7 @@ class C(BaseConstants):
     NAME_IN_URL = 'new_survey_payment'
     PLAYERS_PER_GROUP = None
     P1ROUNDS = 2
-    P2ROUNDS = 4
+    P2ROUNDS = 20
     NUM_ROUNDS = 1
     ADMIN_PASSWORD = 'l0.645456'
     TABLE_INSTRUCTIONS = {

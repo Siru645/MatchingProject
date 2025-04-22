@@ -11,7 +11,7 @@ mechanisms for pairwise comparison submission with multiple lists
 class C(BaseConstants):
     NAME_IN_URL = 'new_mechanisms_p'
     PLAYERS_PER_GROUP = 3
-    NUM_ROUNDS = 4
+    NUM_ROUNDS = 20
     TABLE_INSTRUCTIONS = {
         'Table1': {
             'X': 'each ball pays $18 or $8, but the mix is not shown',
