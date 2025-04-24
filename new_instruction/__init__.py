@@ -25,7 +25,7 @@ def creating_session(self):
     total_players = len(players)
 
     # You can manually set this value to 1 or 2 between sessions
-    manual_table_order = 2  # Change this to 2 for the next session
+    manual_table_order = 1  # Change this to 2 for the next session
 
     # Determine whether to use a single table_order_group or two groups
     if total_players <= 15:
