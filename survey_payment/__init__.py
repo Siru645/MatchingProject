@@ -195,18 +195,36 @@ class Player(BasePlayer):
             # Choose from all rounds with equal probability
             total_rounds = C.P1ROUNDS + C.P2ROUNDS
             chosen_round = random.randint(1, total_rounds)
-
+            print(f"Chosen round: {chosen_round} out of {total_rounds}")
             # Determine which app the chosen round belongs to
             if chosen_round <= C.P1ROUNDS:
-                self.payment_app = 'preference'
+                self.payment_app = 'new_preference'
                 self.payment_round = chosen_round
             else:
-                self.payment_app = 'mechanisms_p'
+                self.payment_app = 'new_mechanisms_p'
                 self.payment_round = chosen_round - C.P1ROUNDS
+                # In new_survey_payment/__init__.py, in set_payment_choice method when mechanisms round is chosen:
+                print(f"App: {self.payment_app}, Round: {self.payment_round}")
+                print(f"Payment round: {self.payment_round}")
+                print(f"Mech round data: {self.participant.vars.get(f'mechanisms_round{self.payment_round}', {})}")
+                print(
+                    f"Direct assigned_school: {self.participant.vars.get(f'mechanisms_round{self.payment_round}', {}).get('assigned_school', '')}")
+                print(f"mechanisms_data available: {'mechanisms_data' in self.participant.vars}")
+                if 'mechanisms_data' in self.participant.vars:
+                    print(
+                        f"Mechanisms data for round: {self.participant.vars.get('mechanisms_data', {}).get(self.payment_round, {})}")
+                    # Print all participant.vars keys related to mechanisms
+                mech_keys = [k for k in self.participant.vars.keys() if 'mechanism' in k]
+                print(f"Available mechanism keys: {mech_keys}")
+
+                # Print the exact key we're trying to access
+                mech_round_key = f'mechanisms_round{self.payment_round}'
+                print(f"Looking for key: {mech_round_key}")
+                print(f"Value: {self.participant.vars.get(mech_round_key, 'NOT FOUND')}")
 
             self.participant.vars['payment_app'] = self.payment_app
 
-            if self.payment_app == 'preference':
+            if self.payment_app == 'new_preference':
                 pref_answers = self.participant.vars.get(f'preference_{self.payment_round}', {})
                 comparison_choices = ['xy', 'xz', 'yz']
                 self.payment_comparison = random.choice(comparison_choices)
@@ -290,12 +308,19 @@ class Player(BasePlayer):
         for p in all_participants:
             for round_num in range(1, 3):  # Both rounds in Part 1
                 participant_type = p.vars.get('type')
+                table_order_group = p.vars.get('table_order_group', 1)  # Default to group 1 if not set
 
-                # Determine which table was used
-                if round_num == 1:
-                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
-                else:
-                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                # Determine which table was used based on round, type, and table_order_group
+                if table_order_group == 1:  # Original order
+                    if round_num == 1:
+                        table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                    else:  # Round 2
+                        table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                else:  # Reversed order (table_order_group == 2)
+                    if round_num == 1:
+                        table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                    else:  # Round 2
+                        table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
 
                 # Get preferences for this round
                 pref_data = p.vars.get(f'preference_{round_num}', {})
@@ -362,16 +387,36 @@ class Player(BasePlayer):
 
     def set_payment_description(self):
         participant_type = self.participant.vars.get('type')
-        if self.payment_app == 'preference':
-            if self.payment_round == 1:
-                table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
-            else:
-                table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
-        else:
-            if self.payment_round <= C.P2ROUNDS * 0.5:
-                table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
-            else:
-                table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+        table_order_group = self.participant.vars.get('table_order_group', 1)  # Default to group 1 if not set
+
+        if self.payment_app == 'new_preference':
+            # For preference app, determine table based on round number, participant type, and table_order_group
+            if table_order_group == 1:  # Original order
+                if self.payment_round == 1:
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                else:  # Round 2
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+            else:  # Reversed order (table_order_group == 2)
+                if self.payment_round == 1:
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                else:  # Round 2
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+        else:  # new_mechanisms app
+            student_role = self.participant.vars.get('student_role', 1)  # Default to role 1 if not set
+            mechanism_round = self.payment_round
+
+            # Determine which table to use based on the mechanism round, participant type, table_order_group, and student_role
+            if table_order_group == 1:  # Original order
+                if mechanism_round <= C.P2ROUNDS * 0.5:  # First half of rounds
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                else:  # Second half of rounds
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+            else:  # Reversed order (table_order_group == 2)
+                if mechanism_round <= C.P2ROUNDS * 0.5:  # First half of rounds
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                else:  # Second half of rounds
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+
         self.payment_description = C.TABLE_INSTRUCTIONS[table_name].get(self.payment_choice, '')
 
     def calculate_payment_amount(self):
@@ -398,14 +443,15 @@ class Player(BasePlayer):
                 self.payment_amount = cu(5)
 
     def get_payment_table_data(self):
-        participant_type = self.participant.vars.get('type') if self.participant else 3
+        participant_type = self.participant.vars.get('type', 3)  # Default to type 3 if not set
+        table_order_group = self.participant.vars.get('table_order_group', 1)  # Default to group 1 if not set
 
         # If payment_app is None, check if payment has been set in participant vars
         if self.field_maybe_none('payment_app') is None:
             # First try to get values from participant vars if payment has been set
             if self.participant.vars.get('payment_set', False):
                 # Get these from participant vars instead of setting defaults
-                self.payment_app = self.participant.vars.get('payment_app', 'mechanisms_p')
+                self.payment_app = self.participant.vars.get('payment_app', 'new_mechanisms_p')
                 self.payment_round = self.participant.vars.get('payment_round', 1)
                 self.payment_choice = self.participant.vars.get('payment_choice', 'Z')
                 # Only set description after retrieving existing values
@@ -414,17 +460,34 @@ class Player(BasePlayer):
                 # If payment hasn't been set yet, call set_payment_choice
                 self.set_payment_choice()
 
-        # Rest of the method remains the same
-        if self.payment_app == 'preference':
-            if self.payment_round == 1:
-                table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
-            else:
-                table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
-        else:
-            if self.payment_round <= C.P2ROUNDS * 0.5:
-                table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
-            else:
-                table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+        # Determine which table to show based on app, round, participant_type, and table_order_group
+        if self.payment_app == 'new_preference':
+            if table_order_group == 1:  # Original order
+                if self.payment_round == 1:
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                else:  # Round 2
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+            else:  # Reversed order (table_order_group == 2)
+                if self.payment_round == 1:
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                else:  # Round 2
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+        else:  # new_mechanisms app
+            student_role = self.participant.vars.get('student_role', 1)  # Default to role 1 if not set
+            mechanism_round = self.payment_round
+
+            # Determine which table to use based on the mechanism round, participant type, and table_order_group
+            if table_order_group == 1:  # Original order
+                if mechanism_round <= C.P2ROUNDS * 0.5:  # First half of rounds
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+                else:  # Second half of rounds
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+            else:  # Reversed order (table_order_group == 2)
+                if mechanism_round <= C.P2ROUNDS * 0.5:  # First half of rounds
+                    table_name = {1: 'Table4', 2: 'Table5', 3: 'Table6'}.get(participant_type, 'Table6')
+                else:  # Second half of rounds
+                    table_name = {1: 'Table1', 2: 'Table2', 3: 'Table3'}.get(participant_type, 'Table3')
+
         return TABLES[table_name], table_name
 
 

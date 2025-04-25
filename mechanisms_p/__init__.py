@@ -44,6 +44,7 @@ class C(BaseConstants):
             'Z': 'pays $15 for sure'
         }
     }
+
     TABLE_ORDER = {
         1: {  # Original order
             'first_half': {  # Rounds 1-3
@@ -872,53 +873,50 @@ class WaitForGroupMembers(WaitPage):
 
         # Get the treatment from session config
         treatment = group.session.config['treatment']
-        matching_result = None
 
-        print(f"Treatment: {treatment}")
-        print(f"Number of players: {len(players)}")
         try:
             # Try to import the mechanism functions
             if treatment == 'DA_P':
                 try:
-                    from mechanisms.DAMechanism import DA
+                    from new_mechanisms.DAMechanism import DA
                     print("Successfully imported DA from mechanisms package")
-                    return run_matching_mechanism(players, DA, treatment)
+                    matching_result = run_matching_mechanism(players, DA, treatment)
                 except ImportError:
                     from DAMechanism import DA
-                    return run_matching_mechanism(players, DA, treatment)
+                    matching_result = run_matching_mechanism(players, DA, treatment)
 
             elif treatment == 'TTC_P':
                 try:
-                    from mechanisms.TTCMechanism import TTC
+                    from new_mechanisms.TTCMechanism import TTC
                     print("Successfully imported TTC from mechanisms package")
-                    return run_matching_mechanism(players, TTC, treatment)
+                    matching_result = run_matching_mechanism(players, TTC, treatment)
                 except ImportError:
                     from TTCMechanism import TTC
-                    return run_matching_mechanism(players, TTC, treatment)
+                    matching_result = run_matching_mechanism(players, TTC, treatment)
             else:
                 raise ValueError(f"Unknown treatment: {treatment}")
         except Exception as e:
             print(f"Error in WaitForGroupMembers: {str(e)}")
             import traceback
             traceback.print_exc()
-            # Return a default matching in case of errors
-            default_matching = {player.student_role: 'No match' for player in players}
+            # Create a default matching in case of errors
+            matching_result = {player.student_role: 'X' for player in players}
             for player in players:
-                player.assigned_school = default_matching.get(player.student_role, "No match")
+                player.assigned_school = matching_result.get(player.student_role, "X")
                 player.selected_preference_list = ""
-            matching_result = default_matching
 
         # Store the assigned school in participant vars for each player
         for player in players:
+
             # Store a direct reference for easier access
             player.participant.vars[f'mechanisms_round{player.round_number}'] = {
                 'assigned_school': player.assigned_school,
                 'selected_preference_list': player.selected_preference_list
             }
             print(
-                f"Player {player.id_in_group}: role={player.student_role}, prefs={player.preference_lists}, selected={player.selected_preference_list}")
-        return matching_result
+                f"Storing for round {player.round_number}, role {player.student_role}: assigned_school={player.assigned_school}")
 
+        return matching_result
 
 class Results(Page):
     @staticmethod

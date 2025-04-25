@@ -24,74 +24,105 @@ def creating_session(self):
     players = self.get_players()
     total_players = len(players)
 
-    # Step 1: Divide players into two table order groups
-    # Ensure each group has a number of players that's a multiple of 3
+    # You can manually set this value to 1 or 2 between sessions
+    manual_table_order = 1  # Change this to 2 for the next session
 
-    # Calculate the maximum number of players that can fit in each group as multiples of 3
-    group1_max_multiple = (total_players // 6) * 3  # Half of players rounded down to multiple of 3
-    group2_max_multiple = (total_players // 6) * 3
+    # Determine whether to use a single table_order_group or two groups
+    if total_players <= 15:
+        # For small sessions (≤15 players), assign all to the same manually set table_order_group
+        for p in players:
+            p.table_order_group = manual_table_order
+            p.participant.vars['table_order_group'] = manual_table_order
 
-    # Distribute any remaining players (should be either 0, 3, or 6)
-    remainder = total_players - (group1_max_multiple + group2_max_multiple)
+        # Step 2: Assign types within the single table order group
+        players_by_type = {1: [], 2: [], 3: []}
 
-    if remainder == 3:
-        # Randomly assign the extra group of 3 to either group 1 or group 2
-        if random.choice([True, False]):
-            group1_size = group1_max_multiple + 3
-            group2_size = group2_max_multiple
-        else:
-            group1_size = group1_max_multiple
-            group2_size = group2_max_multiple + 3
-    elif remainder == 6:
-        # Add one group of 3 to each group
-        group1_size = group1_max_multiple + 3
-        group2_size = group2_max_multiple + 3
-    else:
-        # No remainder or something went wrong, keep original sizes
-        group1_size = group1_max_multiple
-        group2_size = group2_max_multiple
-
-    # Validate that our sizes are correct and add up to total_players
-    assert group1_size % 3 == 0, f"Group 1 size ({group1_size}) is not a multiple of 3"
-    assert group2_size % 3 == 0, f"Group 2 size ({group2_size}) is not a multiple of 3"
-    assert group1_size + group2_size == total_players, f"Group sizes ({group1_size}+{group2_size}) don't sum to total ({total_players})"
-
-    # Create assignments
-    table_order_assignments = ([1] * group1_size) + ([2] * group2_size)
-    random.shuffle(table_order_assignments)
-
-    # Step 2: Assign types within each table order group
-    # We'll still need to make sure each type is distributed evenly within each table order group
-    players_by_table_order = {1: [], 2: []}
-
-    # First, assign table order groups and collect players by group
-    for p, table_order in zip(players, table_order_assignments):
-        p.table_order_group = table_order  # Store in player model for data export
-        p.participant.vars['table_order_group'] = table_order
-        players_by_table_order[table_order].append(p)
-
-    # Now assign types within each table order group
-    for group_id, group_players in players_by_table_order.items():
-        group_size = len(group_players)
-        players_per_type = group_size // C.NUM_TYPES
-
-        # Handle the case where group size is not a multiple of 3
-        remainder = group_size % C.NUM_TYPES
-
-        # Create type assignments for this group
+        # Assign types to ensure even distribution
         type_assignments = []
+        players_per_type = total_players // C.NUM_TYPES
+        remainder = total_players % C.NUM_TYPES
+
         for type_num in range(1, C.NUM_TYPES + 1):
             # Assign extra players to the first 'remainder' types
             type_count = players_per_type + (1 if type_num <= remainder else 0)
             type_assignments.extend([type_num] * type_count)
 
-        # Shuffle the type assignments for this group
+        # Shuffle the type assignments
         random.shuffle(type_assignments)
 
-        # Assign types to players in this group
-        for p, type_number in zip(group_players, type_assignments):
-            p.participant_type = type_number  # Store in player model for data export
+        # Assign types to players
+        for p, type_number in zip(players, type_assignments):
+            p.participant_type = type_number
             p.participant.vars['type'] = type_number
+    else:
+        # For larger sessions (>15 players), keep the current logic to split into two groups
+        # Step 1: Divide players into two table order groups
+        # Ensure each group has a number of players that's a multiple of 3
+
+        # Calculate the maximum number of players that can fit in each group as multiples of 3
+        group1_max_multiple = (total_players // 6) * 3  # Half of players rounded down to multiple of 3
+        group2_max_multiple = (total_players // 6) * 3
+
+        # Distribute any remaining players (should be either 0, 3, or 6)
+        remainder = total_players - (group1_max_multiple + group2_max_multiple)
+
+        if remainder == 3:
+            # Randomly assign the extra group of 3 to either group 1 or group 2
+            if random.choice([True, False]):
+                group1_size = group1_max_multiple + 3
+                group2_size = group2_max_multiple
+            else:
+                group1_size = group1_max_multiple
+                group2_size = group2_max_multiple + 3
+        elif remainder == 6:
+            # Add one group of 3 to each group
+            group1_size = group1_max_multiple + 3
+            group2_size = group2_max_multiple + 3
+        else:
+            # No remainder or something went wrong, keep original sizes
+            group1_size = group1_max_multiple
+            group2_size = group2_max_multiple
+
+        # Validate that our sizes are correct and add up to total_players
+        assert group1_size % 3 == 0, f"Group 1 size ({group1_size}) is not a multiple of 3"
+        assert group2_size % 3 == 0, f"Group 2 size ({group2_size}) is not a multiple of 3"
+        assert group1_size + group2_size == total_players, f"Group sizes ({group1_size}+{group2_size}) don't sum to total ({total_players})"
+
+        # Create assignments
+        table_order_assignments = ([1] * group1_size) + ([2] * group2_size)
+        random.shuffle(table_order_assignments)
+
+        # Step 2: Assign types within each table order group
+        players_by_table_order = {1: [], 2: []}
+
+        # First, assign table order groups and collect players by group
+        for p, table_order in zip(players, table_order_assignments):
+            p.table_order_group = table_order  # Store in player model for data export
+            p.participant.vars['table_order_group'] = table_order
+            players_by_table_order[table_order].append(p)
+
+        # Now assign types within each table order group
+        for group_id, group_players in players_by_table_order.items():
+            group_size = len(group_players)
+            players_per_type = group_size // C.NUM_TYPES
+
+            # Handle the case where group size is not a multiple of 3
+            remainder = group_size % C.NUM_TYPES
+
+            # Create type assignments for this group
+            type_assignments = []
+            for type_num in range(1, C.NUM_TYPES + 1):
+                # Assign extra players to the first 'remainder' types
+                type_count = players_per_type + (1 if type_num <= remainder else 0)
+                type_assignments.extend([type_num] * type_count)
+
+            # Shuffle the type assignments for this group
+            random.shuffle(type_assignments)
+
+            # Assign types to players in this group
+            for p, type_number in zip(group_players, type_assignments):
+                p.participant_type = type_number  # Store in player model for data export
+                p.participant.vars['type'] = type_number
 
 
 class Subsession(BaseSubsession):
